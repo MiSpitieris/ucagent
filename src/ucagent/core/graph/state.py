@@ -55,6 +55,8 @@ class TrajectoryState(TypedDict, total=False):
     prompt: list[BaseMessage]
     history: list[StepRecord]
     samples: Annotated[dict[str, list[Sample]], merge_samples]
+    # samples_key -> the larger model's answer (action ask_model); written whole by that node
+    tier_answers: dict[str, str]
     pending: StepRecord | None
     survival: float
     interventions: Annotated[list[Intervention], operator.add]

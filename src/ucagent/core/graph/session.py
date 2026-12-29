@@ -21,6 +21,7 @@ superstep is checkpointed and the history can be inspected later.
 from __future__ import annotations
 
 import uuid
+from collections.abc import Mapping
 from typing import Any, Literal, cast
 
 from langchain_core.runnables import RunnableConfig
@@ -30,6 +31,7 @@ from pydantic import BaseModel, Field
 from ucagent.core.control.base import make_policy
 from ucagent.core.graph.build import Graph
 from ucagent.core.graph.feasibility import (
+    ask_model_blocked,
     backtrack_blocked,
     backtrack_targets,
     resample_blocked,
@@ -140,13 +142,17 @@ class InteractiveSession:
         cfg = with_settings(self.config, force_decisions={key: decision})
         return self._advance(None, cfg)
 
-    def answer(self, text: str) -> Pause:
+    def answer(self, text: str | Mapping[str, Any]) -> Pause:
         """At ``check_step`` / ``take_over``: resume with the human's answer.
 
         An empty answer keeps the committed step answer (``check_step``) or the
-        pending answer (``take_over``).
+        pending answer (``take_over``). A mapping is a simulated reviewer's reply with its
+        verdict (``{"answer", "accepted"}``, ``tasks.base.LocalOracle``) and is passed on as
+        it is.
         """
         pause = self._expect("check_step", "take_over")
+        if isinstance(text, Mapping):
+            return self._advance(Command(resume=dict(text)), self.config)
         value = text.strip()
         if not value:
             fallback = pause.payload.get("committed" if pause.kind == "check_step" else "pending")
@@ -198,6 +204,7 @@ class InteractiveSession:
             Action.ESCALATE: None,
             Action.RESAMPLE: resample_blocked(values, s),
             Action.BACKTRACK: backtrack_blocked(values, s),
+            Action.ASK_MODEL: ask_model_blocked(values, s),
         }
 
     def backtrack_targets(self) -> dict[int, str | None]:

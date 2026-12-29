@@ -1,0 +1,2080 @@
+# Written by scripts/reviewer_study.py --select: the knobs selected on calibration
+# (registration B), run on the test split only, with no model call allowed.
+kind: suite
+suite_id: rv_twowiki2_test
+base:
+  run_id: rv_twowiki2_test
+  seed: 0
+  task:
+    name: twowiki
+    data_dir: data/twowiki
+    n_steps: 2
+    n_distractors: 3
+    n_instances:
+      train: 600
+      calib: 200
+      test: 200
+    offset:
+      calib: 200
+      test: 200
+    seed: 0
+    render_relations: true
+    local_match: contains
+    final_match: contains
+    canonical_dashes: true
+  llm:
+    backend: ollama:gpt-oss:20b
+    K: 5
+    K_prime: 10
+    temperature: 0.7
+    model_kwargs:
+      reasoning: low
+      num_ctx: 8192
+      num_predict: 1024
+  uq:
+    estimator: confidence_agreement
+    equivalence: normalized_tokens
+    artifact: results/fx_twowiki_split2_confagree/artifacts/seed0.json
+  risk:
+    propagation: weighted
+    influence: ones
+  control:
+    alpha: 0.2
+    spending: linear
+    costs:
+      llm_call: 0.01
+      resample: 0.0
+      backtrack: 0.5
+      ask_human: 1.0
+      escalate: 10.0
+    max_resamples: 1
+    max_backtracks: 1
+  oracle:
+    scope: local
+    p_h: 0.0
+    p_e: 0.0
+  calibration:
+    method: ltt
+    delta: 0.1
+    pvalue: binomial
+  limits:
+    max_llm_calls: 105000
+    max_concurrency: 4
+policies: {}
+seeds:
+- 0
+splits:
+- test
+extra_points:
+- policy: marginal_review1
+  label: m00
+  knob: 0.12000000000000001
+  overrides:
+    oracle:
+      reviewer:
+        miss: 0.0
+- policy: marginal_review1
+  label: m00
+  knob: 0.4
+  overrides:
+    oracle:
+      reviewer:
+        miss: 0.0
+- policy: marginal_review1
+  label: m00
+  knob: 0.8
+  overrides:
+    oracle:
+      reviewer:
+        miss: 0.0
+- policy: per_step_eps
+  label: m00
+  knob: 0.12
+  overrides:
+    oracle:
+      reviewer:
+        miss: 0.0
+- policy: per_step_eps
+  label: m00
+  knob: 0.4
+  overrides:
+    oracle:
+      reviewer:
+        miss: 0.0
+- policy: per_step_eps
+  label: m00
+  knob: 0.6
+  overrides:
+    oracle:
+      reviewer:
+        miss: 0.0
+- policy: random_ask
+  label: m00
+  knob: 0.0
+  overrides:
+    oracle:
+      reviewer:
+        miss: 0.0
+- policy: random_ask
+  label: m00
+  knob: 0.3
+  overrides:
+    oracle:
+      reviewer:
+        miss: 0.0
+- policy: random_ask
+  label: m00
+  knob: 0.5
+  overrides:
+    oracle:
+      reviewer:
+        miss: 0.0
+- policy: random_ask
+  label: m00
+  knob: 0.9
+  overrides:
+    oracle:
+      reviewer:
+        miss: 0.0
+- policy: marginal_review1
+  label: m10
+  knob: 0.4
+  overrides:
+    oracle:
+      reviewer:
+        miss: 0.1
+- policy: marginal_review1
+  label: m10
+  knob: 0.8
+  overrides:
+    oracle:
+      reviewer:
+        miss: 0.1
+- policy: per_step_eps
+  label: m10
+  knob: 0.12
+  overrides:
+    oracle:
+      reviewer:
+        miss: 0.1
+- policy: per_step_eps
+  label: m10
+  knob: 0.4
+  overrides:
+    oracle:
+      reviewer:
+        miss: 0.1
+- policy: per_step_eps
+  label: m10
+  knob: 0.6
+  overrides:
+    oracle:
+      reviewer:
+        miss: 0.1
+- policy: random_ask
+  label: m10
+  knob: 0.0
+  overrides:
+    oracle:
+      reviewer:
+        miss: 0.1
+- policy: random_ask
+  label: m10
+  knob: 0.3
+  overrides:
+    oracle:
+      reviewer:
+        miss: 0.1
+- policy: random_ask
+  label: m10
+  knob: 0.5
+  overrides:
+    oracle:
+      reviewer:
+        miss: 0.1
+- policy: random_ask
+  label: m10
+  knob: 0.9
+  overrides:
+    oracle:
+      reviewer:
+        miss: 0.1
+- policy: marginal_review1
+  label: m20
+  knob: 0.12000000000000001
+  overrides:
+    oracle:
+      reviewer:
+        miss: 0.2
+- policy: marginal_review1
+  label: m20
+  knob: 0.8
+  overrides:
+    oracle:
+      reviewer:
+        miss: 0.2
+- policy: per_step_eps
+  label: m20
+  knob: 0.12
+  overrides:
+    oracle:
+      reviewer:
+        miss: 0.2
+- policy: per_step_eps
+  label: m20
+  knob: 0.4
+  overrides:
+    oracle:
+      reviewer:
+        miss: 0.2
+- policy: per_step_eps
+  label: m20
+  knob: 0.6
+  overrides:
+    oracle:
+      reviewer:
+        miss: 0.2
+- policy: random_ask
+  label: m20
+  knob: 0.0
+  overrides:
+    oracle:
+      reviewer:
+        miss: 0.2
+- policy: random_ask
+  label: m20
+  knob: 0.3
+  overrides:
+    oracle:
+      reviewer:
+        miss: 0.2
+- policy: random_ask
+  label: m20
+  knob: 0.5
+  overrides:
+    oracle:
+      reviewer:
+        miss: 0.2
+- policy: random_ask
+  label: m20
+  knob: 0.9
+  overrides:
+    oracle:
+      reviewer:
+        miss: 0.2
+- policy: marginal_review1
+  label: m20s1
+  knob: 0.4
+  overrides:
+    oracle:
+      reviewer:
+        miss: 0.2
+        seed: 1
+- policy: marginal_review1
+  label: m20s1
+  knob: 0.8
+  overrides:
+    oracle:
+      reviewer:
+        miss: 0.2
+        seed: 1
+- policy: per_step_eps
+  label: m20s1
+  knob: 0.12
+  overrides:
+    oracle:
+      reviewer:
+        miss: 0.2
+        seed: 1
+- policy: per_step_eps
+  label: m20s1
+  knob: 0.4
+  overrides:
+    oracle:
+      reviewer:
+        miss: 0.2
+        seed: 1
+- policy: per_step_eps
+  label: m20s1
+  knob: 0.6
+  overrides:
+    oracle:
+      reviewer:
+        miss: 0.2
+        seed: 1
+- policy: random_ask
+  label: m20s1
+  knob: 0.0
+  overrides:
+    oracle:
+      reviewer:
+        miss: 0.2
+        seed: 1
+- policy: random_ask
+  label: m20s1
+  knob: 0.3
+  overrides:
+    oracle:
+      reviewer:
+        miss: 0.2
+        seed: 1
+- policy: random_ask
+  label: m20s1
+  knob: 0.5
+  overrides:
+    oracle:
+      reviewer:
+        miss: 0.2
+        seed: 1
+- policy: random_ask
+  label: m20s1
+  knob: 0.9
+  overrides:
+    oracle:
+      reviewer:
+        miss: 0.2
+        seed: 1
+- policy: marginal_review1
+  label: m20s2
+  knob: 0.0
+  overrides:
+    oracle:
+      reviewer:
+        miss: 0.2
+        seed: 2
+- policy: marginal_review1
+  label: m20s2
+  knob: 0.4
+  overrides:
+    oracle:
+      reviewer:
+        miss: 0.2
+        seed: 2
+- policy: marginal_review1
+  label: m20s2
+  knob: 0.8
+  overrides:
+    oracle:
+      reviewer:
+        miss: 0.2
+        seed: 2
+- policy: per_step_eps
+  label: m20s2
+  knob: 0.0
+  overrides:
+    oracle:
+      reviewer:
+        miss: 0.2
+        seed: 2
+- policy: per_step_eps
+  label: m20s2
+  knob: 0.12
+  overrides:
+    oracle:
+      reviewer:
+        miss: 0.2
+        seed: 2
+- policy: per_step_eps
+  label: m20s2
+  knob: 0.4
+  overrides:
+    oracle:
+      reviewer:
+        miss: 0.2
+        seed: 2
+- policy: per_step_eps
+  label: m20s2
+  knob: 0.6
+  overrides:
+    oracle:
+      reviewer:
+        miss: 0.2
+        seed: 2
+- policy: random_ask
+  label: m20s2
+  knob: 0.0
+  overrides:
+    oracle:
+      reviewer:
+        miss: 0.2
+        seed: 2
+- policy: random_ask
+  label: m20s2
+  knob: 0.2
+  overrides:
+    oracle:
+      reviewer:
+        miss: 0.2
+        seed: 2
+- policy: random_ask
+  label: m20s2
+  knob: 0.3
+  overrides:
+    oracle:
+      reviewer:
+        miss: 0.2
+        seed: 2
+- policy: random_ask
+  label: m20s2
+  knob: 0.4
+  overrides:
+    oracle:
+      reviewer:
+        miss: 0.2
+        seed: 2
+- policy: random_ask
+  label: m20s2
+  knob: 0.5
+  overrides:
+    oracle:
+      reviewer:
+        miss: 0.2
+        seed: 2
+- policy: random_ask
+  label: m20s2
+  knob: 0.9
+  overrides:
+    oracle:
+      reviewer:
+        miss: 0.2
+        seed: 2
+- policy: marginal_review1
+  label: m20s3
+  knob: 0.0
+  overrides:
+    oracle:
+      reviewer:
+        miss: 0.2
+        seed: 3
+- policy: marginal_review1
+  label: m20s3
+  knob: 0.4
+  overrides:
+    oracle:
+      reviewer:
+        miss: 0.2
+        seed: 3
+- policy: marginal_review1
+  label: m20s3
+  knob: 0.8
+  overrides:
+    oracle:
+      reviewer:
+        miss: 0.2
+        seed: 3
+- policy: per_step_eps
+  label: m20s3
+  knob: 0.0
+  overrides:
+    oracle:
+      reviewer:
+        miss: 0.2
+        seed: 3
+- policy: per_step_eps
+  label: m20s3
+  knob: 0.12
+  overrides:
+    oracle:
+      reviewer:
+        miss: 0.2
+        seed: 3
+- policy: per_step_eps
+  label: m20s3
+  knob: 0.4
+  overrides:
+    oracle:
+      reviewer:
+        miss: 0.2
+        seed: 3
+- policy: per_step_eps
+  label: m20s3
+  knob: 0.6
+  overrides:
+    oracle:
+      reviewer:
+        miss: 0.2
+        seed: 3
+- policy: random_ask
+  label: m20s3
+  knob: 0.0
+  overrides:
+    oracle:
+      reviewer:
+        miss: 0.2
+        seed: 3
+- policy: random_ask
+  label: m20s3
+  knob: 0.1
+  overrides:
+    oracle:
+      reviewer:
+        miss: 0.2
+        seed: 3
+- policy: random_ask
+  label: m20s3
+  knob: 0.3
+  overrides:
+    oracle:
+      reviewer:
+        miss: 0.2
+        seed: 3
+- policy: random_ask
+  label: m20s3
+  knob: 0.5
+  overrides:
+    oracle:
+      reviewer:
+        miss: 0.2
+        seed: 3
+- policy: random_ask
+  label: m20s3
+  knob: 0.9
+  overrides:
+    oracle:
+      reviewer:
+        miss: 0.2
+        seed: 3
+- policy: marginal_review1
+  label: m20s4
+  knob: 0.0
+  overrides:
+    oracle:
+      reviewer:
+        miss: 0.2
+        seed: 4
+- policy: marginal_review1
+  label: m20s4
+  knob: 0.4
+  overrides:
+    oracle:
+      reviewer:
+        miss: 0.2
+        seed: 4
+- policy: marginal_review1
+  label: m20s4
+  knob: 0.8
+  overrides:
+    oracle:
+      reviewer:
+        miss: 0.2
+        seed: 4
+- policy: per_step_eps
+  label: m20s4
+  knob: 0.0
+  overrides:
+    oracle:
+      reviewer:
+        miss: 0.2
+        seed: 4
+- policy: per_step_eps
+  label: m20s4
+  knob: 0.12
+  overrides:
+    oracle:
+      reviewer:
+        miss: 0.2
+        seed: 4
+- policy: per_step_eps
+  label: m20s4
+  knob: 0.4
+  overrides:
+    oracle:
+      reviewer:
+        miss: 0.2
+        seed: 4
+- policy: per_step_eps
+  label: m20s4
+  knob: 0.6
+  overrides:
+    oracle:
+      reviewer:
+        miss: 0.2
+        seed: 4
+- policy: random_ask
+  label: m20s4
+  knob: 0.0
+  overrides:
+    oracle:
+      reviewer:
+        miss: 0.2
+        seed: 4
+- policy: random_ask
+  label: m20s4
+  knob: 0.1
+  overrides:
+    oracle:
+      reviewer:
+        miss: 0.2
+        seed: 4
+- policy: random_ask
+  label: m20s4
+  knob: 0.3
+  overrides:
+    oracle:
+      reviewer:
+        miss: 0.2
+        seed: 4
+- policy: random_ask
+  label: m20s4
+  knob: 0.5
+  overrides:
+    oracle:
+      reviewer:
+        miss: 0.2
+        seed: 4
+- policy: random_ask
+  label: m20s4
+  knob: 0.9
+  overrides:
+    oracle:
+      reviewer:
+        miss: 0.2
+        seed: 4
+- policy: marginal_review1
+  label: m30
+  knob: 0.0
+  overrides:
+    oracle:
+      reviewer:
+        miss: 0.3
+- policy: marginal_review1
+  label: m30
+  knob: 0.8
+  overrides:
+    oracle:
+      reviewer:
+        miss: 0.3
+- policy: per_step_eps
+  label: m30
+  knob: 0.0
+  overrides:
+    oracle:
+      reviewer:
+        miss: 0.3
+- policy: per_step_eps
+  label: m30
+  knob: 0.12
+  overrides:
+    oracle:
+      reviewer:
+        miss: 0.3
+- policy: per_step_eps
+  label: m30
+  knob: 0.4
+  overrides:
+    oracle:
+      reviewer:
+        miss: 0.3
+- policy: per_step_eps
+  label: m30
+  knob: 0.6
+  overrides:
+    oracle:
+      reviewer:
+        miss: 0.3
+- policy: random_ask
+  label: m30
+  knob: 0.0
+  overrides:
+    oracle:
+      reviewer:
+        miss: 0.3
+- policy: random_ask
+  label: m30
+  knob: 0.2
+  overrides:
+    oracle:
+      reviewer:
+        miss: 0.3
+- policy: random_ask
+  label: m30
+  knob: 0.3
+  overrides:
+    oracle:
+      reviewer:
+        miss: 0.3
+- policy: random_ask
+  label: m30
+  knob: 0.5
+  overrides:
+    oracle:
+      reviewer:
+        miss: 0.3
+- policy: random_ask
+  label: m30
+  knob: 0.9
+  overrides:
+    oracle:
+      reviewer:
+        miss: 0.3
+- policy: gate_review
+  label: m10
+  knob: 0.02
+  overrides:
+    oracle:
+      reviewer:
+        miss: 0.1
+    risk:
+      reviewer:
+        miss: 0.1
+- policy: gate_review
+  label: m10
+  knob: 0.4
+  overrides:
+    oracle:
+      reviewer:
+        miss: 0.1
+    risk:
+      reviewer:
+        miss: 0.1
+- policy: gate_review
+  label: m10
+  knob: 0.6
+  overrides:
+    oracle:
+      reviewer:
+        miss: 0.1
+    risk:
+      reviewer:
+        miss: 0.1
+- policy: marginal_review
+  label: m10
+  knob: 0.02
+  overrides:
+    oracle:
+      reviewer:
+        miss: 0.1
+    risk:
+      reviewer:
+        miss: 0.1
+- policy: marginal_review
+  label: m10
+  knob: 0.36
+  overrides:
+    oracle:
+      reviewer:
+        miss: 0.1
+    risk:
+      reviewer:
+        miss: 0.1
+- policy: marginal_review
+  label: m10
+  knob: 0.8
+  overrides:
+    oracle:
+      reviewer:
+        miss: 0.1
+    risk:
+      reviewer:
+        miss: 0.1
+- policy: review_band1
+  label: m10
+  knob: 0.02
+  overrides:
+    oracle:
+      reviewer:
+        miss: 0.1
+    risk:
+      reviewer:
+        miss: 0.1
+- policy: review_band1
+  label: m10
+  knob: 0.4
+  overrides:
+    oracle:
+      reviewer:
+        miss: 0.1
+    risk:
+      reviewer:
+        miss: 0.1
+- policy: review_band1
+  label: m10
+  knob: 0.6
+  overrides:
+    oracle:
+      reviewer:
+        miss: 0.1
+    risk:
+      reviewer:
+        miss: 0.1
+- policy: review_band2
+  label: m10
+  knob: 0.02
+  overrides:
+    oracle:
+      reviewer:
+        miss: 0.1
+    risk:
+      reviewer:
+        miss: 0.1
+- policy: review_band2
+  label: m10
+  knob: 0.4
+  overrides:
+    oracle:
+      reviewer:
+        miss: 0.1
+    risk:
+      reviewer:
+        miss: 0.1
+- policy: review_band2
+  label: m10
+  knob: 0.6
+  overrides:
+    oracle:
+      reviewer:
+        miss: 0.1
+    risk:
+      reviewer:
+        miss: 0.1
+- policy: review_band4
+  label: m10
+  knob: 0.02
+  overrides:
+    oracle:
+      reviewer:
+        miss: 0.1
+    risk:
+      reviewer:
+        miss: 0.1
+- policy: review_band4
+  label: m10
+  knob: 0.4
+  overrides:
+    oracle:
+      reviewer:
+        miss: 0.1
+    risk:
+      reviewer:
+        miss: 0.1
+- policy: review_band4
+  label: m10
+  knob: 0.6
+  overrides:
+    oracle:
+      reviewer:
+        miss: 0.1
+    risk:
+      reviewer:
+        miss: 0.1
+- policy: gate_review
+  label: m20
+  knob: 0.02
+  overrides:
+    oracle:
+      reviewer:
+        miss: 0.2
+    risk:
+      reviewer:
+        miss: 0.2
+- policy: gate_review
+  label: m20
+  knob: 0.4
+  overrides:
+    oracle:
+      reviewer:
+        miss: 0.2
+    risk:
+      reviewer:
+        miss: 0.2
+- policy: gate_review
+  label: m20
+  knob: 0.6
+  overrides:
+    oracle:
+      reviewer:
+        miss: 0.2
+    risk:
+      reviewer:
+        miss: 0.2
+- policy: marginal_review
+  label: m20
+  knob: 0.02
+  overrides:
+    oracle:
+      reviewer:
+        miss: 0.2
+    risk:
+      reviewer:
+        miss: 0.2
+- policy: marginal_review
+  label: m20
+  knob: 0.32000000000000006
+  overrides:
+    oracle:
+      reviewer:
+        miss: 0.2
+    risk:
+      reviewer:
+        miss: 0.2
+- policy: marginal_review
+  label: m20
+  knob: 0.78
+  overrides:
+    oracle:
+      reviewer:
+        miss: 0.2
+    risk:
+      reviewer:
+        miss: 0.2
+- policy: review_band1
+  label: m20
+  knob: 0.02
+  overrides:
+    oracle:
+      reviewer:
+        miss: 0.2
+    risk:
+      reviewer:
+        miss: 0.2
+- policy: review_band1
+  label: m20
+  knob: 0.4
+  overrides:
+    oracle:
+      reviewer:
+        miss: 0.2
+    risk:
+      reviewer:
+        miss: 0.2
+- policy: review_band1
+  label: m20
+  knob: 0.6
+  overrides:
+    oracle:
+      reviewer:
+        miss: 0.2
+    risk:
+      reviewer:
+        miss: 0.2
+- policy: review_band2
+  label: m20
+  knob: 0.02
+  overrides:
+    oracle:
+      reviewer:
+        miss: 0.2
+    risk:
+      reviewer:
+        miss: 0.2
+- policy: review_band2
+  label: m20
+  knob: 0.4
+  overrides:
+    oracle:
+      reviewer:
+        miss: 0.2
+    risk:
+      reviewer:
+        miss: 0.2
+- policy: review_band2
+  label: m20
+  knob: 0.6
+  overrides:
+    oracle:
+      reviewer:
+        miss: 0.2
+    risk:
+      reviewer:
+        miss: 0.2
+- policy: review_band4
+  label: m20
+  knob: 0.02
+  overrides:
+    oracle:
+      reviewer:
+        miss: 0.2
+    risk:
+      reviewer:
+        miss: 0.2
+- policy: review_band4
+  label: m20
+  knob: 0.24
+  overrides:
+    oracle:
+      reviewer:
+        miss: 0.2
+    risk:
+      reviewer:
+        miss: 0.2
+- policy: review_band4
+  label: m20
+  knob: 0.6
+  overrides:
+    oracle:
+      reviewer:
+        miss: 0.2
+    risk:
+      reviewer:
+        miss: 0.2
+- policy: gate_review
+  label: m20r50
+  knob: 0.0
+  overrides:
+    oracle:
+      reviewer:
+        miss: 0.2
+        repeat_miss: 0.5
+    risk:
+      reviewer:
+        miss: 0.2
+        repeat_miss: 0.5
+- policy: gate_review
+  label: m20r50
+  knob: 0.4
+  overrides:
+    oracle:
+      reviewer:
+        miss: 0.2
+        repeat_miss: 0.5
+    risk:
+      reviewer:
+        miss: 0.2
+        repeat_miss: 0.5
+- policy: gate_review
+  label: m20r50
+  knob: 0.6
+  overrides:
+    oracle:
+      reviewer:
+        miss: 0.2
+        repeat_miss: 0.5
+    risk:
+      reviewer:
+        miss: 0.2
+        repeat_miss: 0.5
+- policy: marginal_review
+  label: m20r50
+  knob: 0.0
+  overrides:
+    oracle:
+      reviewer:
+        miss: 0.2
+        repeat_miss: 0.5
+    risk:
+      reviewer:
+        miss: 0.2
+        repeat_miss: 0.5
+- policy: marginal_review
+  label: m20r50
+  knob: 0.32000000000000006
+  overrides:
+    oracle:
+      reviewer:
+        miss: 0.2
+        repeat_miss: 0.5
+    risk:
+      reviewer:
+        miss: 0.2
+        repeat_miss: 0.5
+- policy: marginal_review
+  label: m20r50
+  knob: 0.78
+  overrides:
+    oracle:
+      reviewer:
+        miss: 0.2
+        repeat_miss: 0.5
+    risk:
+      reviewer:
+        miss: 0.2
+        repeat_miss: 0.5
+- policy: review_band1
+  label: m20r50
+  knob: 0.0
+  overrides:
+    oracle:
+      reviewer:
+        miss: 0.2
+        repeat_miss: 0.5
+    risk:
+      reviewer:
+        miss: 0.2
+        repeat_miss: 0.5
+- policy: review_band1
+  label: m20r50
+  knob: 0.4
+  overrides:
+    oracle:
+      reviewer:
+        miss: 0.2
+        repeat_miss: 0.5
+    risk:
+      reviewer:
+        miss: 0.2
+        repeat_miss: 0.5
+- policy: review_band1
+  label: m20r50
+  knob: 0.6
+  overrides:
+    oracle:
+      reviewer:
+        miss: 0.2
+        repeat_miss: 0.5
+    risk:
+      reviewer:
+        miss: 0.2
+        repeat_miss: 0.5
+- policy: review_band2
+  label: m20r50
+  knob: 0.0
+  overrides:
+    oracle:
+      reviewer:
+        miss: 0.2
+        repeat_miss: 0.5
+    risk:
+      reviewer:
+        miss: 0.2
+        repeat_miss: 0.5
+- policy: review_band2
+  label: m20r50
+  knob: 0.4
+  overrides:
+    oracle:
+      reviewer:
+        miss: 0.2
+        repeat_miss: 0.5
+    risk:
+      reviewer:
+        miss: 0.2
+        repeat_miss: 0.5
+- policy: review_band2
+  label: m20r50
+  knob: 0.6
+  overrides:
+    oracle:
+      reviewer:
+        miss: 0.2
+        repeat_miss: 0.5
+    risk:
+      reviewer:
+        miss: 0.2
+        repeat_miss: 0.5
+- policy: review_band4
+  label: m20r50
+  knob: 0.0
+  overrides:
+    oracle:
+      reviewer:
+        miss: 0.2
+        repeat_miss: 0.5
+    risk:
+      reviewer:
+        miss: 0.2
+        repeat_miss: 0.5
+- policy: review_band4
+  label: m20r50
+  knob: 0.24
+  overrides:
+    oracle:
+      reviewer:
+        miss: 0.2
+        repeat_miss: 0.5
+    risk:
+      reviewer:
+        miss: 0.2
+        repeat_miss: 0.5
+- policy: review_band4
+  label: m20r50
+  knob: 0.6
+  overrides:
+    oracle:
+      reviewer:
+        miss: 0.2
+        repeat_miss: 0.5
+    risk:
+      reviewer:
+        miss: 0.2
+        repeat_miss: 0.5
+- policy: gate_review
+  label: m20s1
+  knob: 0.02
+  overrides:
+    oracle:
+      reviewer:
+        miss: 0.2
+        seed: 1
+    risk:
+      reviewer:
+        miss: 0.2
+- policy: gate_review
+  label: m20s1
+  knob: 0.4
+  overrides:
+    oracle:
+      reviewer:
+        miss: 0.2
+        seed: 1
+    risk:
+      reviewer:
+        miss: 0.2
+- policy: gate_review
+  label: m20s1
+  knob: 0.6
+  overrides:
+    oracle:
+      reviewer:
+        miss: 0.2
+        seed: 1
+    risk:
+      reviewer:
+        miss: 0.2
+- policy: marginal_review
+  label: m20s1
+  knob: 0.02
+  overrides:
+    oracle:
+      reviewer:
+        miss: 0.2
+        seed: 1
+    risk:
+      reviewer:
+        miss: 0.2
+- policy: marginal_review
+  label: m20s1
+  knob: 0.32000000000000006
+  overrides:
+    oracle:
+      reviewer:
+        miss: 0.2
+        seed: 1
+    risk:
+      reviewer:
+        miss: 0.2
+- policy: marginal_review
+  label: m20s1
+  knob: 0.78
+  overrides:
+    oracle:
+      reviewer:
+        miss: 0.2
+        seed: 1
+    risk:
+      reviewer:
+        miss: 0.2
+- policy: review_band1
+  label: m20s1
+  knob: 0.02
+  overrides:
+    oracle:
+      reviewer:
+        miss: 0.2
+        seed: 1
+    risk:
+      reviewer:
+        miss: 0.2
+- policy: review_band1
+  label: m20s1
+  knob: 0.4
+  overrides:
+    oracle:
+      reviewer:
+        miss: 0.2
+        seed: 1
+    risk:
+      reviewer:
+        miss: 0.2
+- policy: review_band1
+  label: m20s1
+  knob: 0.6
+  overrides:
+    oracle:
+      reviewer:
+        miss: 0.2
+        seed: 1
+    risk:
+      reviewer:
+        miss: 0.2
+- policy: review_band2
+  label: m20s1
+  knob: 0.02
+  overrides:
+    oracle:
+      reviewer:
+        miss: 0.2
+        seed: 1
+    risk:
+      reviewer:
+        miss: 0.2
+- policy: review_band2
+  label: m20s1
+  knob: 0.4
+  overrides:
+    oracle:
+      reviewer:
+        miss: 0.2
+        seed: 1
+    risk:
+      reviewer:
+        miss: 0.2
+- policy: review_band2
+  label: m20s1
+  knob: 0.6
+  overrides:
+    oracle:
+      reviewer:
+        miss: 0.2
+        seed: 1
+    risk:
+      reviewer:
+        miss: 0.2
+- policy: review_band4
+  label: m20s1
+  knob: 0.02
+  overrides:
+    oracle:
+      reviewer:
+        miss: 0.2
+        seed: 1
+    risk:
+      reviewer:
+        miss: 0.2
+- policy: review_band4
+  label: m20s1
+  knob: 0.4
+  overrides:
+    oracle:
+      reviewer:
+        miss: 0.2
+        seed: 1
+    risk:
+      reviewer:
+        miss: 0.2
+- policy: review_band4
+  label: m20s1
+  knob: 0.6
+  overrides:
+    oracle:
+      reviewer:
+        miss: 0.2
+        seed: 1
+    risk:
+      reviewer:
+        miss: 0.2
+- policy: gate_review
+  label: m20s2
+  knob: 0.02
+  overrides:
+    oracle:
+      reviewer:
+        miss: 0.2
+        seed: 2
+    risk:
+      reviewer:
+        miss: 0.2
+- policy: gate_review
+  label: m20s2
+  knob: 0.4
+  overrides:
+    oracle:
+      reviewer:
+        miss: 0.2
+        seed: 2
+    risk:
+      reviewer:
+        miss: 0.2
+- policy: gate_review
+  label: m20s2
+  knob: 0.6
+  overrides:
+    oracle:
+      reviewer:
+        miss: 0.2
+        seed: 2
+    risk:
+      reviewer:
+        miss: 0.2
+- policy: marginal_review
+  label: m20s2
+  knob: 0.02
+  overrides:
+    oracle:
+      reviewer:
+        miss: 0.2
+        seed: 2
+    risk:
+      reviewer:
+        miss: 0.2
+- policy: marginal_review
+  label: m20s2
+  knob: 0.32000000000000006
+  overrides:
+    oracle:
+      reviewer:
+        miss: 0.2
+        seed: 2
+    risk:
+      reviewer:
+        miss: 0.2
+- policy: marginal_review
+  label: m20s2
+  knob: 0.78
+  overrides:
+    oracle:
+      reviewer:
+        miss: 0.2
+        seed: 2
+    risk:
+      reviewer:
+        miss: 0.2
+- policy: review_band1
+  label: m20s2
+  knob: 0.02
+  overrides:
+    oracle:
+      reviewer:
+        miss: 0.2
+        seed: 2
+    risk:
+      reviewer:
+        miss: 0.2
+- policy: review_band1
+  label: m20s2
+  knob: 0.4
+  overrides:
+    oracle:
+      reviewer:
+        miss: 0.2
+        seed: 2
+    risk:
+      reviewer:
+        miss: 0.2
+- policy: review_band1
+  label: m20s2
+  knob: 0.6
+  overrides:
+    oracle:
+      reviewer:
+        miss: 0.2
+        seed: 2
+    risk:
+      reviewer:
+        miss: 0.2
+- policy: review_band2
+  label: m20s2
+  knob: 0.02
+  overrides:
+    oracle:
+      reviewer:
+        miss: 0.2
+        seed: 2
+    risk:
+      reviewer:
+        miss: 0.2
+- policy: review_band2
+  label: m20s2
+  knob: 0.4
+  overrides:
+    oracle:
+      reviewer:
+        miss: 0.2
+        seed: 2
+    risk:
+      reviewer:
+        miss: 0.2
+- policy: review_band2
+  label: m20s2
+  knob: 0.6
+  overrides:
+    oracle:
+      reviewer:
+        miss: 0.2
+        seed: 2
+    risk:
+      reviewer:
+        miss: 0.2
+- policy: review_band4
+  label: m20s2
+  knob: 0.02
+  overrides:
+    oracle:
+      reviewer:
+        miss: 0.2
+        seed: 2
+    risk:
+      reviewer:
+        miss: 0.2
+- policy: review_band4
+  label: m20s2
+  knob: 0.4
+  overrides:
+    oracle:
+      reviewer:
+        miss: 0.2
+        seed: 2
+    risk:
+      reviewer:
+        miss: 0.2
+- policy: review_band4
+  label: m20s2
+  knob: 0.6
+  overrides:
+    oracle:
+      reviewer:
+        miss: 0.2
+        seed: 2
+    risk:
+      reviewer:
+        miss: 0.2
+- policy: gate_review
+  label: m20s3
+  knob: 0.02
+  overrides:
+    oracle:
+      reviewer:
+        miss: 0.2
+        seed: 3
+    risk:
+      reviewer:
+        miss: 0.2
+- policy: gate_review
+  label: m20s3
+  knob: 0.4
+  overrides:
+    oracle:
+      reviewer:
+        miss: 0.2
+        seed: 3
+    risk:
+      reviewer:
+        miss: 0.2
+- policy: gate_review
+  label: m20s3
+  knob: 0.6
+  overrides:
+    oracle:
+      reviewer:
+        miss: 0.2
+        seed: 3
+    risk:
+      reviewer:
+        miss: 0.2
+- policy: marginal_review
+  label: m20s3
+  knob: 0.02
+  overrides:
+    oracle:
+      reviewer:
+        miss: 0.2
+        seed: 3
+    risk:
+      reviewer:
+        miss: 0.2
+- policy: marginal_review
+  label: m20s3
+  knob: 0.32000000000000006
+  overrides:
+    oracle:
+      reviewer:
+        miss: 0.2
+        seed: 3
+    risk:
+      reviewer:
+        miss: 0.2
+- policy: marginal_review
+  label: m20s3
+  knob: 0.78
+  overrides:
+    oracle:
+      reviewer:
+        miss: 0.2
+        seed: 3
+    risk:
+      reviewer:
+        miss: 0.2
+- policy: review_band1
+  label: m20s3
+  knob: 0.02
+  overrides:
+    oracle:
+      reviewer:
+        miss: 0.2
+        seed: 3
+    risk:
+      reviewer:
+        miss: 0.2
+- policy: review_band1
+  label: m20s3
+  knob: 0.4
+  overrides:
+    oracle:
+      reviewer:
+        miss: 0.2
+        seed: 3
+    risk:
+      reviewer:
+        miss: 0.2
+- policy: review_band1
+  label: m20s3
+  knob: 0.6
+  overrides:
+    oracle:
+      reviewer:
+        miss: 0.2
+        seed: 3
+    risk:
+      reviewer:
+        miss: 0.2
+- policy: review_band2
+  label: m20s3
+  knob: 0.02
+  overrides:
+    oracle:
+      reviewer:
+        miss: 0.2
+        seed: 3
+    risk:
+      reviewer:
+        miss: 0.2
+- policy: review_band2
+  label: m20s3
+  knob: 0.4
+  overrides:
+    oracle:
+      reviewer:
+        miss: 0.2
+        seed: 3
+    risk:
+      reviewer:
+        miss: 0.2
+- policy: review_band2
+  label: m20s3
+  knob: 0.6
+  overrides:
+    oracle:
+      reviewer:
+        miss: 0.2
+        seed: 3
+    risk:
+      reviewer:
+        miss: 0.2
+- policy: review_band4
+  label: m20s3
+  knob: 0.02
+  overrides:
+    oracle:
+      reviewer:
+        miss: 0.2
+        seed: 3
+    risk:
+      reviewer:
+        miss: 0.2
+- policy: review_band4
+  label: m20s3
+  knob: 0.4
+  overrides:
+    oracle:
+      reviewer:
+        miss: 0.2
+        seed: 3
+    risk:
+      reviewer:
+        miss: 0.2
+- policy: review_band4
+  label: m20s3
+  knob: 0.6
+  overrides:
+    oracle:
+      reviewer:
+        miss: 0.2
+        seed: 3
+    risk:
+      reviewer:
+        miss: 0.2
+- policy: gate_review
+  label: m20s4
+  knob: 0.12
+  overrides:
+    oracle:
+      reviewer:
+        miss: 0.2
+        seed: 4
+    risk:
+      reviewer:
+        miss: 0.2
+- policy: gate_review
+  label: m20s4
+  knob: 0.4
+  overrides:
+    oracle:
+      reviewer:
+        miss: 0.2
+        seed: 4
+    risk:
+      reviewer:
+        miss: 0.2
+- policy: gate_review
+  label: m20s4
+  knob: 0.6
+  overrides:
+    oracle:
+      reviewer:
+        miss: 0.2
+        seed: 4
+    risk:
+      reviewer:
+        miss: 0.2
+- policy: marginal_review
+  label: m20s4
+  knob: 0.08
+  overrides:
+    oracle:
+      reviewer:
+        miss: 0.2
+        seed: 4
+    risk:
+      reviewer:
+        miss: 0.2
+- policy: marginal_review
+  label: m20s4
+  knob: 0.32000000000000006
+  overrides:
+    oracle:
+      reviewer:
+        miss: 0.2
+        seed: 4
+    risk:
+      reviewer:
+        miss: 0.2
+- policy: marginal_review
+  label: m20s4
+  knob: 0.78
+  overrides:
+    oracle:
+      reviewer:
+        miss: 0.2
+        seed: 4
+    risk:
+      reviewer:
+        miss: 0.2
+- policy: review_band1
+  label: m20s4
+  knob: 0.12
+  overrides:
+    oracle:
+      reviewer:
+        miss: 0.2
+        seed: 4
+    risk:
+      reviewer:
+        miss: 0.2
+- policy: review_band1
+  label: m20s4
+  knob: 0.4
+  overrides:
+    oracle:
+      reviewer:
+        miss: 0.2
+        seed: 4
+    risk:
+      reviewer:
+        miss: 0.2
+- policy: review_band1
+  label: m20s4
+  knob: 0.6
+  overrides:
+    oracle:
+      reviewer:
+        miss: 0.2
+        seed: 4
+    risk:
+      reviewer:
+        miss: 0.2
+- policy: review_band2
+  label: m20s4
+  knob: 0.12
+  overrides:
+    oracle:
+      reviewer:
+        miss: 0.2
+        seed: 4
+    risk:
+      reviewer:
+        miss: 0.2
+- policy: review_band2
+  label: m20s4
+  knob: 0.4
+  overrides:
+    oracle:
+      reviewer:
+        miss: 0.2
+        seed: 4
+    risk:
+      reviewer:
+        miss: 0.2
+- policy: review_band2
+  label: m20s4
+  knob: 0.6
+  overrides:
+    oracle:
+      reviewer:
+        miss: 0.2
+        seed: 4
+    risk:
+      reviewer:
+        miss: 0.2
+- policy: review_band4
+  label: m20s4
+  knob: 0.09999999999999999
+  overrides:
+    oracle:
+      reviewer:
+        miss: 0.2
+        seed: 4
+    risk:
+      reviewer:
+        miss: 0.2
+- policy: review_band4
+  label: m20s4
+  knob: 0.4
+  overrides:
+    oracle:
+      reviewer:
+        miss: 0.2
+        seed: 4
+    risk:
+      reviewer:
+        miss: 0.2
+- policy: review_band4
+  label: m20s4
+  knob: 0.6
+  overrides:
+    oracle:
+      reviewer:
+        miss: 0.2
+        seed: 4
+    risk:
+      reviewer:
+        miss: 0.2
+- policy: gate_review
+  label: m30
+  knob: 0.0
+  overrides:
+    oracle:
+      reviewer:
+        miss: 0.3
+    risk:
+      reviewer:
+        miss: 0.3
+- policy: gate_review
+  label: m30
+  knob: 0.4
+  overrides:
+    oracle:
+      reviewer:
+        miss: 0.3
+    risk:
+      reviewer:
+        miss: 0.3
+- policy: gate_review
+  label: m30
+  knob: 0.6
+  overrides:
+    oracle:
+      reviewer:
+        miss: 0.3
+    risk:
+      reviewer:
+        miss: 0.3
+- policy: marginal_review
+  label: m30
+  knob: 0.0
+  overrides:
+    oracle:
+      reviewer:
+        miss: 0.3
+    risk:
+      reviewer:
+        miss: 0.3
+- policy: marginal_review
+  label: m30
+  knob: 0.28
+  overrides:
+    oracle:
+      reviewer:
+        miss: 0.3
+    risk:
+      reviewer:
+        miss: 0.3
+- policy: marginal_review
+  label: m30
+  knob: 0.68
+  overrides:
+    oracle:
+      reviewer:
+        miss: 0.3
+    risk:
+      reviewer:
+        miss: 0.3
+- policy: review_band1
+  label: m30
+  knob: 0.02
+  overrides:
+    oracle:
+      reviewer:
+        miss: 0.3
+    risk:
+      reviewer:
+        miss: 0.3
+- policy: review_band1
+  label: m30
+  knob: 0.4
+  overrides:
+    oracle:
+      reviewer:
+        miss: 0.3
+    risk:
+      reviewer:
+        miss: 0.3
+- policy: review_band1
+  label: m30
+  knob: 0.6
+  overrides:
+    oracle:
+      reviewer:
+        miss: 0.3
+    risk:
+      reviewer:
+        miss: 0.3
+- policy: review_band2
+  label: m30
+  knob: 0.0
+  overrides:
+    oracle:
+      reviewer:
+        miss: 0.3
+    risk:
+      reviewer:
+        miss: 0.3
+- policy: review_band2
+  label: m30
+  knob: 0.4
+  overrides:
+    oracle:
+      reviewer:
+        miss: 0.3
+    risk:
+      reviewer:
+        miss: 0.3
+- policy: review_band2
+  label: m30
+  knob: 0.6
+  overrides:
+    oracle:
+      reviewer:
+        miss: 0.3
+    risk:
+      reviewer:
+        miss: 0.3
+- policy: review_band4
+  label: m30
+  knob: 0.0
+  overrides:
+    oracle:
+      reviewer:
+        miss: 0.3
+    risk:
+      reviewer:
+        miss: 0.3
+- policy: review_band4
+  label: m30
+  knob: 0.19999999999999998
+  overrides:
+    oracle:
+      reviewer:
+        miss: 0.3
+    risk:
+      reviewer:
+        miss: 0.3
+- policy: review_band4
+  label: m30
+  knob: 0.6
+  overrides:
+    oracle:
+      reviewer:
+        miss: 0.3
+    risk:
+      reviewer:
+        miss: 0.3
+- policy: marginal_review
+  label: m20b00
+  knob: 0.12000000000000001
+  overrides:
+    oracle:
+      reviewer:
+        miss: 0.2
+    risk:
+      reviewer:
+        miss: 0.0
+- policy: marginal_review
+  label: m20b00
+  knob: 0.8
+  overrides:
+    oracle:
+      reviewer:
+        miss: 0.2
+    risk:
+      reviewer:
+        miss: 0.0
+- policy: marginal_review
+  label: m20b10
+  knob: 0.02
+  overrides:
+    oracle:
+      reviewer:
+        miss: 0.2
+    risk:
+      reviewer:
+        miss: 0.1
+- policy: marginal_review
+  label: m20b10
+  knob: 0.36
+  overrides:
+    oracle:
+      reviewer:
+        miss: 0.2
+    risk:
+      reviewer:
+        miss: 0.1
+- policy: marginal_review
+  label: m20b10
+  knob: 0.8
+  overrides:
+    oracle:
+      reviewer:
+        miss: 0.2
+    risk:
+      reviewer:
+        miss: 0.1
+- policy: marginal_review
+  label: m20b40
+  knob: 0.0
+  overrides:
+    oracle:
+      reviewer:
+        miss: 0.2
+    risk:
+      reviewer:
+        miss: 0.4
+- policy: marginal_review
+  label: m20b40
+  knob: 0.24
+  overrides:
+    oracle:
+      reviewer:
+        miss: 0.2
+    risk:
+      reviewer:
+        miss: 0.4
+- policy: marginal_review
+  label: m20b40
+  knob: 0.58
+  overrides:
+    oracle:
+      reviewer:
+        miss: 0.2
+    risk:
+      reviewer:
+        miss: 0.4
+fit_artifact: false

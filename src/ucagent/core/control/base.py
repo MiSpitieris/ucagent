@@ -17,6 +17,7 @@ __all__ = [
     "Policy",
     "PolicyFactory",
     "make_policy",
+    "max_reviews_of",
     "register_policy",
 ]
 
@@ -52,6 +53,16 @@ POLICIES: dict[str, PolicyFactory] = {"none": NonePolicy}
 def register_policy(name: str, factory: PolicyFactory) -> None:
     """Register a policy factory under ``name`` (tests and adopters use this too)."""
     POLICIES[name] = factory
+
+
+def max_reviews_of(policy: str) -> int:
+    """Reviews of one step the named policy may ask for: its ``max_reviews``, 1 when unset.
+
+    A policy that may ask for a second review needs a graph with the review route
+    (``build_graph(..., review_again=True)``); on any other graph its reviewed steps are
+    committed after the first review.
+    """
+    return int(getattr(POLICIES.get(policy), "max_reviews", 1))
 
 
 def make_policy(settings: RunSettings, tables: Tables) -> Policy:

@@ -47,13 +47,13 @@ class OracleResumer:
 
     def __init__(
         self,
-        check_step: Callable[[dict[str, Any]], str],
+        check_step: Callable[[dict[str, Any]], str | dict[str, Any]],
         take_over: Callable[[dict[str, Any]], str],
     ) -> None:
         self._check = check_step
         self._take = take_over
 
-    def check_step(self, payload: dict[str, Any]) -> str:
+    def check_step(self, payload: dict[str, Any]) -> str | dict[str, Any]:
         """Delegate a step check."""
         return self._check(payload)
 

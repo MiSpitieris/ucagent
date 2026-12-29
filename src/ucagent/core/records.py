@@ -25,6 +25,10 @@ class Action(StrEnum):
     BACKTRACK = "backtrack"
     ASK_HUMAN = "ask_human"
     ESCALATE = "escalate"
+    # One answer of a larger model to the step's prompt (a middle tier between the agent's model
+    # and the expert; feasible only when a tier model is configured). Last, so that the columns
+    # derived from this enum keep their order.
+    ASK_MODEL = "ask_model"
 
 
 class Sample(BaseModel, frozen=True):
@@ -72,7 +76,9 @@ class StepRecord(BaseModel, frozen=True):
     samples_key: str = ""
     n_samples: int = 0
     resample_count: int = 0
-    source: Literal["llm", "human", "counterfactual"] = "llm"
+    # "model": the step was put to the larger model (action ask_model); the committed answer is
+    # the agent's when the two agree, else the one chosen after its answer
+    source: Literal["llm", "human", "counterfactual", "model"] = "llm"
     locally_correct: bool | None = None
     globally_correct: bool | None = None
     extra: dict[str, float] = Field(default_factory=dict)
@@ -134,6 +140,8 @@ class Trajectory(BaseModel):
     samples: dict[str, list[str]] = Field(default_factory=dict)  # samples_key -> answers
     # samples_key -> stated confidences, aligned with ``samples`` (None where none was parsed)
     sample_confidences: dict[str, list[float | None]] = Field(default_factory=dict)
+    # samples_key -> the larger model's answer where the step was put to it (action ask_model)
+    tier_answers: dict[str, str] = Field(default_factory=dict)
 
     def count(self, action: Action) -> int:
         """Number of decisions with the given action."""
@@ -187,11 +195,14 @@ class Trajectory(BaseModel):
 
     def to_row(self) -> dict[str, Any]:
         """Flatten to one parquet row (records as JSON strings)."""
-        row = self.model_dump(exclude={"steps", "interventions", "samples", "sample_confidences"})
+        row = self.model_dump(
+            exclude={"steps", "interventions", "samples", "sample_confidences", "tier_answers"}
+        )
         row["steps_json"] = json.dumps([s.model_dump() for s in self.steps])
         row["interventions_json"] = json.dumps([i.model_dump() for i in self.interventions])
         row["samples_json"] = json.dumps(self.samples)
         row["sample_confidences_json"] = json.dumps(self.sample_confidences)
+        row["tier_answers_json"] = json.dumps(self.tier_answers)
         row["n_committed"] = len(self.steps)
         row["n_interventions"] = self.n_interventions
         for action in Action:
@@ -212,6 +223,8 @@ class Trajectory(BaseModel):
         data["samples"] = json.loads(row.get("samples_json") or "{}")
         # rows of schema version 1 carry no confidences; they load with an empty mapping
         data["sample_confidences"] = json.loads(row.get("sample_confidences_json") or "{}")
+        # rows written before the ask_model action carry no tier answers
+        data["tier_answers"] = json.loads(row.get("tier_answers_json") or "{}")
         knob = data.get("knob")
         if knob is not None and knob != knob:  # NaN from parquet
             data["knob"] = None

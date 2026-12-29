@@ -1,0 +1,102 @@
+# Written by scripts/reviewer_study.py; registered in docs/next_steps/PREDICTIONS_REVIEWER.md before any run.
+# Replayed from the response cache with no model call allowed.
+kind: suite
+suite_id: rvb_musique_calib
+base:
+  run_id: rvb_musique_calib
+  seed: 0
+  task:
+    name: musique
+    data_dir: data/musique
+    n_steps: 2
+    n_distractors: 3
+    n_instances:
+      train: 600
+      calib: 200
+      test: 200
+    offset:
+      calib: 320
+      test: 260
+    seed: 0
+    render_relations: true
+    local_match: contains
+    final_match: contains
+    canonical_dashes: true
+  llm:
+    backend: ollama:gpt-oss:20b
+    K: 5
+    K_prime: 10
+    temperature: 0.7
+    model_kwargs:
+      reasoning: low
+      num_ctx: 8192
+      num_predict: 1024
+  uq:
+    estimator: confidence_agreement
+    equivalence: normalized_contains
+    artifact: results/fx_musique_confirm2d_confagree/artifacts/seed0.json
+  risk:
+    propagation: weighted
+    influence: ones
+  control:
+    alpha: 0.2
+    spending: linear
+    costs:
+      llm_call: 0.01
+      resample: 0.0
+      backtrack: 0.5
+      ask_human: 1.0
+      escalate: 10.0
+    max_resamples: 1
+    max_backtracks: 1
+  oracle:
+    scope: local
+    p_h: 0.0
+    p_e: 0.0
+  calibration:
+    method: ltt
+    delta: 0.1
+    pvalue: binomial
+  limits:
+    max_llm_calls: 115000
+    max_concurrency: 4
+policies:
+  marginal_review:
+    kind: linear
+    min: 0.02
+    max: 0.8
+    points: 40
+seeds:
+- 0
+splits:
+- calib
+extra_points:
+- policy: marginal_review
+  label: k0
+  knob: 0.0
+variants:
+- label: m20b00
+  overrides:
+    oracle:
+      reviewer:
+        miss: 0.2
+    risk:
+      reviewer:
+        miss: 0.0
+- label: m20b10
+  overrides:
+    oracle:
+      reviewer:
+        miss: 0.2
+    risk:
+      reviewer:
+        miss: 0.1
+- label: m20b40
+  overrides:
+    oracle:
+      reviewer:
+        miss: 0.2
+    risk:
+      reviewer:
+        miss: 0.4
+fit_artifact: false

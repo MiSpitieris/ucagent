@@ -155,3 +155,20 @@ def test_the_comparison_of_generations_is_silent_without_both_on_disk(
     mod: ModuleType, tmp_path: Path
 ) -> None:
     assert mod.generation_moves(tmp_path) == []
+
+
+def test_the_operating_table_names_its_rows_as_the_paper_does(mod: ModuleType) -> None:
+    assert mod.operating_label("MuSiQue") == "MuSiQue"
+    assert mod.operating_label("FinQA") == "FinQA"
+    assert mod.operating_label("2WikiMultiHopQA, split 1") == "2Wiki, split 1"
+    assert mod.operating_label("2WikiMultiHopQA, split 2") == "2Wiki, split 2"
+    assert mod.operating_label("2WikiMultiHopQA, split 3 (filtered)") == "2Wiki, filtered"
+
+
+def test_the_operating_and_paired_controllers_are_baselines(mod: ModuleType) -> None:
+    # both read their selections through baseline(), so every name must be one of its policies
+    known = dict(mod.BASELINES)
+    assert [policy for policy, _ in mod.OPERATING] == [mod.GATE, mod.RULE, "random_ask"]
+    assert all(policy in known for policy, _ in mod.OPERATING)
+    assert mod.PAIRED == (mod.GATE, "random_ask")  # the pair compared in the headline
+    assert all(policy in known for policy in mod.PAIRED)

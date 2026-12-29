@@ -54,6 +54,8 @@ class Tables:
     calibrators: dict[int, Any] = field(default_factory=dict)
     influence: dict[tuple[int, int], float] = field(default_factory=dict)
     future_factor: dict[tuple[int, int], float] = field(default_factory=dict)
+    # (n, i) -> expected drop in final error when a wrong step i is corrected (``risk.fix_factor``)
+    fix_factor: dict[tuple[int, int], float] = field(default_factory=dict)
     resample_effect: dict[tuple[int, int], float] = field(default_factory=dict)
     resample_bucket_edges: list[float] = field(default_factory=list)
     resample_bucket_tol: float = BUCKET_TOL
@@ -91,6 +93,10 @@ class Tables:
     def G(self, n: int, i: int) -> float:
         """Expected survival of the steps after ``i`` (default 1)."""
         return self.future_factor.get((n, i), 1.0)
+
+    def fix(self, n: int, i: int) -> float | None:
+        """The fix factor of step ``i`` when the configuration gives one (else None: ``w G``)."""
+        return self.fix_factor.get((n, i))
 
     def ehat_r(self, u: float, k_prime: int) -> float | None:
         """Expected error after expanding a batch with score ``u`` to ``k_prime`` samples.

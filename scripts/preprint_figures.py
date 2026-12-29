@@ -120,6 +120,7 @@ def panel(ax: plt.Axes, suite_dir: Path, title: str) -> None:
     """One estimator: the three curves, the target lines and the labelled selections."""
     curves = aggregate_curves(pd.read_csv(suite_dir / "manifest.csv"), split="test")
     labelled: dict[tuple[float, float], list[str]] = {}  # one label per point, targets merged
+    colours: dict[tuple[float, float], set[str]] = {}  # the series whose stars share a label
     for alpha in TARGETS:
         ax.axhline(alpha, color=RULE, linestyle=":", linewidth=0.9, zorder=1)
         ax.annotate(
@@ -160,19 +161,22 @@ def panel(ax: plt.Axes, suite_dir: Path, title: str) -> None:
             )
             # selections that nearly coincide share one label, so their texts do not collide
             near = [k for k in labelled if abs(k[0] - x) <= 0.06 and abs(k[1] - y) <= 0.01]
-            texts = (
-                labelled[near[0]] if near else labelled.setdefault((round(x, 3), round(y, 3)), [])
-            )
+            key = near[0] if near else (round(x, 3), round(y, 3))
+            texts = labelled.setdefault(key, [])
+            colours.setdefault(key, set()).add(style["color"])
             if f"{alpha:g}" not in texts:
                 texts.append(f"{alpha:g}")
     for (x, y), texts in labelled.items():
+        # a label takes its star's colour, so that two nearby labels of the same target can be
+        # told apart; a label shared by stars of different series stays neutral
+        shared = colours[(x, y)]
         ax.annotate(
             ", ".join(texts),
             xy=(x, y),
             xytext=(5, 4),
             textcoords="offset points",
             fontsize=7.5,
-            color=TEXT_PRIMARY,
+            color=next(iter(shared)) if len(shared) == 1 else TEXT_PRIMARY,
             zorder=5,
         )
     ax.set_title(title, loc="left", color=TEXT_PRIMARY)
@@ -213,7 +217,9 @@ def main() -> None:
         )
         axes = list(grid.flat)
         for k, (ax, (label, path)) in enumerate(zip(axes, suites, strict=False)):
-            panel(ax, path, f"({chr(ord('a') + k)}) {label}")
+            # a lone panel carries no letter: "(a)" with no "(b)" sends a reader looking
+            letter = "" if len(suites) == 1 else f"({chr(ord('a') + k)}) "
+            panel(ax, path, f"{letter}{label}")
         for ax in axes[len(suites) :]:
             ax.set_visible(False)
         for ax in grid[:, 0]:

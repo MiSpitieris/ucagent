@@ -9,6 +9,7 @@ from __future__ import annotations
 
 import logging
 import re
+from collections.abc import Mapping
 from typing import Any, Literal
 
 from langchain_core.language_models.chat_models import BaseChatModel
@@ -16,7 +17,12 @@ from langchain_core.runnables import RunnableConfig
 from langgraph.types import Command, Send, interrupt
 
 from ucagent.core.control.base import make_policy
-from ucagent.core.graph.feasibility import backtrack_blocked, resample_blocked
+from ucagent.core.graph.feasibility import (
+    ask_model_blocked,
+    backtrack_blocked,
+    resample_blocked,
+    review_blocked,
+)
 from ucagent.core.graph.runtime import RunSettings, get_settings, get_tables
 from ucagent.core.graph.state import (
     SamplePayload,
@@ -27,11 +33,14 @@ from ucagent.core.graph.state import (
 )
 from ucagent.core.protocols import Task
 from ucagent.core.records import Action, Decision, Intervention, Sample, StepRecord
+from ucagent.core.risk.effects import review_posterior, reviews_done, tier_outcome
 from ucagent.core.uq.base import StepContext, make_estimator
 from ucagent.core.uq.equivalence import make_judge
 from ucagent.core.uq.features import step_features
 
-ControlTarget = Literal["prepare_step", "resample", "backtrack", "ask_human", "escalate", "finish"]
+ControlTarget = Literal[
+    "prepare_step", "resample", "backtrack", "ask_human", "escalate", "finish", "ask_model"
+]
 
 log = logging.getLogger(__name__)
 
@@ -68,12 +77,27 @@ def action_cost(
         return c.backtrack + extra_draws + steps_after * settings.K * c.llm_call
     if action == Action.ASK_HUMAN:
         return c.ask_human
+    if action == Action.ASK_MODEL:
+        return _model_price(settings)
     return c.escalate
 
 
+def _model_price(settings: RunSettings) -> float:
+    price = settings.costs.ask_model
+    if price is None:
+        raise ValueError("ask_model needs a price: set control.costs.ask_model")
+    return price
+
+
 def fixed_cost_of(action: Action, settings: RunSettings) -> float:
-    """The non-LLM part of an action's cost (LLM calls are charged at ``finish``)."""
+    """The non-LLM part of an action's cost (the agent's LLM calls are charged at ``finish``).
+
+    The larger model's call is charged here, at its own price, and not counted among the
+    agent's calls.
+    """
     c = settings.costs
+    if action == Action.ASK_MODEL:
+        return _model_price(settings)
     return {
         Action.PROCEED: 0.0,
         Action.RESAMPLE: c.resample,
@@ -139,12 +163,37 @@ def route_after_commit(state: TrajectoryState) -> Literal["prepare_step", "finis
     return "finish" if state["i"] > state["n_steps"] else "prepare_step"
 
 
-class GraphNodes:
-    """The node functions, bound to one task and one chat model."""
+def route_after_review(state: TrajectoryState) -> Literal["control", "prepare_step", "finish"]:
+    """After a review on a graph with the review route: decide the step again, or move on.
 
-    def __init__(self, task: Task, llm: BaseChatModel) -> None:
+    ``ask_human`` leaves the step pending when the policy may ask for another review; a
+    committed step has no pending record and is routed as ``route_after_commit`` does.
+    """
+    if state.get("pending") is not None:
+        return "control"
+    return route_after_commit(state)
+
+
+class GraphNodes:
+    """The node functions, bound to one task, the agent's chat model and an optional tier model.
+
+    ``tier_llm`` is the larger model of the ``ask_model`` action, built with its own settings
+    (temperature, provider options); without it the action is infeasible. ``review_again``
+    says that the graph has the route from ``ask_human`` back to ``control`` (``build_graph``);
+    without it a reviewed step is always committed.
+    """
+
+    def __init__(
+        self,
+        task: Task,
+        llm: BaseChatModel,
+        tier_llm: BaseChatModel | None = None,
+        review_again: bool = False,
+    ) -> None:
         self.task = task
         self.llm = llm
+        self.tier_llm = tier_llm
+        self.review_again = review_again
 
     # --- sampling -----------------------------------------------------------------
 
@@ -254,7 +303,8 @@ class GraphNodes:
         tables = get_tables(config)
         pending = state["pending"]
         assert pending is not None
-        proposal = make_policy(settings, tables).decide(state, pending)
+        policy = make_policy(settings, tables)
+        proposal = policy.decide(state, pending)
         forced = settings.force_decisions.get(override_key(state["i"], state["attempt"]))
         decision = proposal if forced is None else validate_override(forced, state, proposal)
         action = decision.action
@@ -263,6 +313,13 @@ class GraphNodes:
             blocked = resample_blocked(state, settings)
         elif action == Action.BACKTRACK:
             blocked = backtrack_blocked(state, settings, decision.target_step)
+        elif action == Action.ASK_MODEL:
+            blocked = ask_model_blocked(state, settings)
+            if blocked is None and self.tier_llm is None:
+                blocked = "no larger model was given to the graph"
+        elif action == Action.ASK_HUMAN:
+            # only a step that is decided again after a review can be refused one
+            blocked = review_blocked(state, getattr(policy, "max_reviews", 1))
         if blocked is not None:
             # A forced or scripted action the caps or the batch size rule out: proceed and
             # say so in the audit record rather than letting the graph dead-end.
@@ -307,6 +364,8 @@ class GraphNodes:
             goto = "backtrack"
         elif action == Action.ASK_HUMAN:
             goto = "ask_human"
+        elif action == Action.ASK_MODEL:
+            goto = "ask_model"
         else:
             goto = "escalate"
         return Command(goto=goto, update=update)
@@ -357,10 +416,25 @@ class GraphNodes:
         }
 
     def ask_human(self, state: TrajectoryState, config: RunnableConfig) -> dict[str, Any]:
-        """Local human check of the current step via ``interrupt``; commits the answer."""
+        """Local human check of the current step via ``interrupt``.
+
+        As every run before the fallible reviewer: a string reply, no model of the reviewer
+        (``risk.reviewer``) and a graph without the review route commit the reply with error
+        ``p_h``.
+
+        Otherwise the reviewer's verdict is kept with the step. The verdict is the ``accepted``
+        flag of a ``{"answer", "accepted"}`` reply; a string reply counts as accepted when it
+        repeats the committed answer. The reply's string is never compared with the agent's
+        answer to tell them apart: the simulated reviewer writes the local truth for an
+        accepted right answer, so the string would give the label away. With ``risk.reviewer``
+        the step's error becomes the posterior of that verdict (``review_posterior``), else
+        ``p_h``. On a graph with the review route, a policy whose ``max_reviews`` allows
+        another review gets the step back in a new decision round; else it is committed.
+        """
         settings = get_settings(config)
         pending = state["pending"]
         assert pending is not None
+        done = reviews_done(pending)
         payload = {
             "kind": "check_step",
             "instance_id": state["instance_id"],
@@ -372,11 +446,111 @@ class GraphNodes:
             "committed": pending.answer,
             "clusters": [c.model_dump() for c in pending.clusters],
         }
-        answer = str(interrupt(payload))
-        record = pending.model_copy(
-            update={"answer": answer, "eps": settings.p_h, "source": "human"}
+        if done:
+            payload["review"] = done  # a later review of the step (ReviewerRates.repeat_miss)
+        reply = interrupt(payload)
+        belief = settings.reviewer_belief
+        if not isinstance(reply, Mapping) and belief is None and not self.review_again:
+            record = pending.model_copy(
+                update={"answer": str(reply), "eps": settings.p_h, "source": "human"}
+            )
+            return commit_update(state, record)
+        if isinstance(reply, Mapping):
+            answer, accepted = str(reply["answer"]), bool(reply["accepted"])
+        else:
+            answer = str(reply)
+            accepted = answer == pending.answer
+        eps = (
+            settings.p_h
+            if belief is None
+            else review_posterior(pending.eps, belief, accepted, done)
         )
+        extra = dict(pending.extra)
+        extra.setdefault("eps_before_review", pending.eps)
+        extra.update({"reviews": float(done + 1), "review_accepted": float(accepted)})
+        record = pending.model_copy(
+            update={"answer": answer, "eps": eps, "source": "human", "extra": extra}
+        )
+        cap = getattr(make_policy(settings, get_tables(config)), "max_reviews", 1)
+        if self.review_again and done + 1 < cap:
+            attempt = next_attempt(state["interventions"], state["i"])
+            return {"pending": record.model_copy(update={"attempt": attempt}), "attempt": attempt}
         return commit_update(state, record)
+
+    def ask_model(self, state: TrajectoryState, config: RunnableConfig) -> dict[str, Any]:
+        """Put the step's prompt to the larger model once; the step is then decided again.
+
+        The answer is compared with the agent's committed answer by the task's judge. Where
+        they agree, the agent's string is kept (later prompts stay those of the agent's chain)
+        and its posterior error is the shared answer's. Where they differ, the larger model's
+        answer is committed, unless the policy's ``tier_commit`` is ``"lower_error"`` and the
+        agent's answer has the lower posterior error. Posterior errors come from
+        ``risk.tier_effects`` (``tier_outcome``); without them the error is left unchanged.
+        A new decision round starts at the same step, so the controller can still ask the
+        expert; the larger model cannot be asked again there.
+        """
+        assert self.tier_llm is not None
+        settings = get_settings(config)
+        pending = state["pending"]
+        assert pending is not None
+        i = state["i"]
+        message = self.tier_llm.invoke(state["prompt"], sample_index=0)
+        content = message.content
+        text = content if isinstance(content, str) else str(content)
+        answer = self.task.parse_answer(text)
+        confidence = parse_confidence(text)
+        context = StepContext(
+            instance_id=state["instance_id"],
+            step=i,
+            attempt=state["attempt"],
+            current=state["current"],
+            n_steps=state["n_steps"],
+        )
+        judge = make_judge(settings.equivalence, llm=self.llm)
+        same = judge.same(answer, pending.answer, context)
+        p = pending.eps
+        extra = dict(pending.extra)
+        extra.update({"tier_same": float(same), "eps_before_tier": p})
+        if confidence is not None:
+            extra["tier_confidence"] = confidence
+        committed, eps = pending.answer, p
+        if settings.tier_effects is not None:
+            out = tier_outcome(p, settings.tier_effects.rates(len(pending.clusters)))
+            extra.update(
+                {
+                    "tier_p_same": out.p_same,
+                    "tier_eps_same": out.eps_same,
+                    "tier_eps_tier": out.eps_tier,
+                    "tier_eps_agent": out.eps_agent,
+                }
+            )
+            if same:
+                eps = out.eps_same
+            else:
+                rule = getattr(make_policy(settings, get_tables(config)), "tier_commit", "tier")
+                if rule == "lower_error" and out.eps_agent < out.eps_tier:
+                    eps = out.eps_agent
+                    extra["tier_kept_agent"] = 1.0
+                else:
+                    committed, eps = answer, out.eps_tier
+        elif not same:
+            committed = answer
+        attempt = next_attempt(state["interventions"], i)
+        record = pending.model_copy(
+            update={
+                "answer": committed,
+                "eps": eps,
+                "source": "model",
+                "attempt": attempt,
+                "extra": extra,
+            }
+        )
+        key = samples_key(i, state["draw"])
+        return {
+            "pending": record,
+            "attempt": attempt,
+            "tier_answers": {**state.get("tier_answers", {}), key: answer},
+        }
 
     def escalate(self, state: TrajectoryState, config: RunnableConfig) -> dict[str, Any]:
         """Hand the whole case to a human via ``interrupt``; ends the trajectory."""

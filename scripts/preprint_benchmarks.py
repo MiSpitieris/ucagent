@@ -55,6 +55,13 @@ selections sit at the least conservative knob of their grid, where a wider grid 
 selected a cheaper point. Beside the chance that a pipeline at its target is selected it
 prints the chance for a pipeline at half its target, which is the power of the test there.
 
+It writes the paper's table of operating points (``tab:operating``, ``--table-operating``):
+the calibrated gate, the value-of-intervention rule and random asking at ``BASELINE_TARGET``,
+as held-out error in per cent beside cost per question. It also compares the gate and random
+asking question by question at that target, joining the two selected test runs on the instance
+id: the two policies are selected on the same questions, so the difference between their error
+counts is the net of two disagreements, and the report gives both.
+
 Everything is read from the suites' manifests with the helpers of
 ``scripts/preprint_results.py``; nothing is typed in, and no model is called.
 """
@@ -67,6 +74,7 @@ from collections.abc import Sequence
 from dataclasses import dataclass
 from pathlib import Path
 
+import pandas as pd
 from scipy.stats import binom, fisher_exact
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
@@ -82,6 +90,12 @@ ESTIMATORS = (
 AGREEMENT_ONLY = "entropy"  # the suite whose gate defines the floor
 TOLERANCE = 0.005  # two costs printed alike are the same point
 GATE, RULE = "per_step_eps", "marginal"
+OPERATING = (
+    (GATE, "Calibrated gate"),
+    (RULE, "Value-of-intervention"),
+    ("random_ask", "Random review"),
+)  # the columns of the operating table
+PAIRED = (GATE, "random_ask")  # the pair compared question by question
 
 
 @dataclass(frozen=True)
@@ -575,6 +589,100 @@ def tally(bench: Benchmark, results: Path) -> dict[float, tuple[int, list[float]
     return out
 
 
+def operating_label(label: str) -> str:
+    """A row head of the operating table.
+
+    ``2WikiMultiHopQA, split 3 (filtered)`` becomes ``2Wiki, filtered``.
+    """
+    if not label.startswith("2WikiMultiHopQA, split "):
+        return label
+    rest = label.removeprefix("2WikiMultiHopQA, split ")
+    return "2Wiki, filtered" if "filtered" in rest else "2Wiki, split " + rest.split(" ")[0]
+
+
+def operating_table(
+    results: Path, reported: Sequence[Benchmark] = BENCHMARKS, alpha: float = BASELINE_TARGET
+) -> list[str]:
+    """The three controllers of ``OPERATING`` at ``alpha``: held-out error in per cent, and cost."""
+    rows: list[str] = []
+    for bench in reported:
+        suite_dir = results / bench.pattern.format(BASELINE_SUFFIX)
+        all_checks, _, _ = every_step(suite_dir, "test")
+        cells: list[str] = []
+        for policy, _ in OPERATING:
+            b = baseline(suite_dir, policy, alpha, all_checks, anchored=True)
+            cells += (
+                ["--", "--"]
+                if not b.cell.feasible
+                else [f"{b.cell.error * 100:.1f}", f"{b.cell.cost:.2f}"]
+            )
+        rows.append(f"{operating_label(bench.label)} & " + " & ".join(cells) + r" \\")
+    heads = "".join(rf"&\multicolumn{{2}}{{c}}{{{name}}}" for _, name in OPERATING)
+    rules = " ".join(
+        rf"\cmidrule({'l' if i == len(OPERATING) - 1 else 'lr'}){{{2 * i + 2}-{2 * i + 3}}}"
+        for i in range(len(OPERATING))
+    )
+    return [
+        "% written by scripts/preprint_benchmarks.py; do not edit by hand",
+        r"\begin{tabular}{@{}l" + " rr" * len(OPERATING) + r"@{}}",
+        r"\toprule",
+        heads + r"\\",
+        rules,
+        "Test set" + r" & Error (\%) & Cost" * len(OPERATING) + r"\\",
+        r"\midrule",
+        *rows,
+        r"\bottomrule",
+        r"\end{tabular}",
+    ]
+
+
+def final_labels(suite_dir: Path, policy: str, alpha: float) -> pd.Series:
+    """The selected policy's final correctness on the test questions, by instance."""
+    sel = pr.select(suite_dir, policy, alpha)
+    if not sel.feasible:
+        raise ValueError(f"{suite_dir.name}: {policy} selects nothing at {alpha:g}")
+    grid = pr._grid(suite_dir)
+    row = grid[(grid["policy"] == policy) & (grid["split"] == "test") & (grid["knob"] == sel.knob)]
+    if len(row) != 1:
+        raise ValueError(f"{suite_dir.name}: {policy} has {len(row)} test runs at knob {sel.knob}")
+    frame = pd.read_parquet(row["path"].iloc[0], columns=["instance_id", "final_correct"])
+    return frame.set_index("instance_id")["final_correct"]
+
+
+def paired_md(results: Path, reported: Sequence[Benchmark], alpha: float) -> list[str]:
+    """How the two policies of ``PAIRED`` differ question by question at ``alpha``.
+
+    The totals each policy is selected at are the same questions, so the difference between
+    them is a net of two disagreements. The table separates them.
+    """
+    a, b = PAIRED
+    names = dict(BASELINES)
+    md = [
+        f"### {names[a]} against {names[b]}, question by question, at {alpha:g}",
+        "",
+        f"| benchmark | n | both wrong | only {names[a]} | only {names[b]} "
+        f"| {names[a]} total | {names[b]} total |",
+        "|---|---|---|---|---|---|---|",
+    ]
+    for bench in reported:
+        suite_dir = results / bench.pattern.format(BASELINE_SUFFIX)
+        try:
+            ya, yb = final_labels(suite_dir, a, alpha), final_labels(suite_dir, b, alpha)
+        except ValueError as exc:
+            md.append(f"| {bench.label} | {exc} | | | | | |")
+            continue
+        joined = pd.concat({a: ya, b: yb}, axis=1, join="inner")
+        if len(joined) != len(ya) or len(joined) != len(yb):
+            raise ValueError(f"{suite_dir.name}: the two test runs cover different questions")
+        wrong_a, wrong_b = ~joined[a], ~joined[b]
+        md.append(
+            f"| {bench.label} | {len(joined)} | {int((wrong_a & wrong_b).sum())} "
+            f"| {int((wrong_a & ~wrong_b).sum())} | {int((~wrong_a & wrong_b).sum())} "
+            f"| {int(wrong_a.sum())} | {int(wrong_b.sum())} |"
+        )
+    return md
+
+
 def main() -> None:
     """CLI."""
     parser = argparse.ArgumentParser()
@@ -595,6 +703,13 @@ def main() -> None:
     )
     parser.add_argument(
         "--table-first-runs-rule", type=Path, default=None, help="the same for the rule"
+    )
+    parser.add_argument(
+        "--table-operating",
+        type=Path,
+        default=None,
+        help=f"write the operating points of {len(OPERATING)} controllers at "
+        f"{BASELINE_TARGET:g} (tab:operating)",
     )
     parser.add_argument(
         "--table-baselines",
@@ -824,7 +939,9 @@ def main() -> None:
         + ".",
     ]
     baseline_md, baseline_tex = baseline_tables(args.results, reported)
-    out += ["", *baseline_md, *generation_moves(args.results)]
+    out += ["", *baseline_md]
+    out += ["", *paired_md(args.results, reported, BASELINE_TARGET)]
+    out += generation_moves(args.results)
     print("\n".join(out))
     for path, lines in (
         (args.table, texs[GATE][0]),
@@ -838,6 +955,12 @@ def main() -> None:
                 "\n".join([*lines, r"\bottomrule", r"\end{tabular}"]) + "\n", encoding="utf-8"
             )
             print(f"\nwrote {path}")
+    if args.table_operating is not None:
+        args.table_operating.parent.mkdir(parents=True, exist_ok=True)
+        args.table_operating.write_text(
+            "\n".join(operating_table(args.results, reported)) + "\n", encoding="utf-8"
+        )
+        print(f"\nwrote {args.table_operating}")
     if args.table_baselines is not None:
         args.table_baselines.parent.mkdir(parents=True, exist_ok=True)
         args.table_baselines.write_text("\n".join(baseline_tex) + "\n", encoding="utf-8")

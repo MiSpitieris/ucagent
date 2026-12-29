@@ -1,0 +1,94 @@
+# Written by scripts/tier_cascade.py --configs; registered in docs/next_steps/PREDICTIONS_TIER.md before any call.
+kind: suite
+suite_id: tier_finqa2_identity
+base:
+  run_id: tier_finqa2_identity
+  seed: 0
+  task:
+    name: finqa
+    data_dir: data/finqa
+    n_steps: 2
+    n_distractors: 6
+    n_instances:
+      train: 600
+      calib: 200
+      test: 200
+    offset:
+      calib: 0
+      test: 0
+    seed: 0
+    protocol: 2
+  llm:
+    backend: ollama:gpt-oss:20b
+    K: 5
+    K_prime: 10
+    temperature: 0.7
+    model_kwargs:
+      reasoning: low
+      num_ctx: 8192
+      num_predict: 1024
+  uq:
+    estimator: confidence_agreement
+    equivalence: numeric
+  risk:
+    propagation: weighted
+    influence: ones
+  control:
+    alpha: 0.2
+    spending: linear
+    costs:
+      llm_call: 0.01
+      resample: 0.0
+      backtrack: 0.5
+      ask_human: 1.0
+      escalate: 10.0
+    max_resamples: 1
+    max_backtracks: 1
+  oracle:
+    scope: local
+    p_h: 0.0
+    p_e: 0.0
+  calibration:
+    method: ltt
+    delta: 0.1
+    pvalue: binomial
+  limits:
+    max_llm_calls: 117000
+    max_concurrency: 4
+policies:
+  none: null
+  final_gate:
+    kind: linear
+    min: 0.05
+    max: 0.6
+    points: 12
+  per_step_eps:
+    kind: linear
+    min: 0.02
+    max: 0.6
+    points: 30
+  marginal:
+    kind: linear
+    min: 0.02
+    max: 0.8
+    points: 40
+  knowno:
+    kind: linear
+    min: 0.02
+    max: 0.3
+    points: 15
+  budgeted:
+    kind: log
+    min: 0.5
+    max: 4.0
+    points: 9
+  random_ask:
+    kind: linear
+    min: 0.0
+    max: 1.0
+    points: 11
+seeds:
+- 0
+splits:
+- calib
+- test

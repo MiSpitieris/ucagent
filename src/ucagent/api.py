@@ -12,6 +12,7 @@ from concurrent.futures import ProcessPoolExecutor
 from pathlib import Path
 from typing import Any
 
+from ucagent.core.control.base import max_reviews_of
 from ucagent.core.control.ltt import LTTResult, PValueKind
 from ucagent.core.control.ltt import calibrate_knob as _calibrate_knob
 from ucagent.core.graph.build import build_graph
@@ -58,15 +59,20 @@ def run_instances(
     *,
     tables: Tables | None = None,
     run_id: str = "adhoc",
+    tier_llm: Any | None = None,
 ) -> list[Trajectory]:
     """Run instances of any :class:`Task` in-process under ``settings`` (adopter entry point).
 
     ``llm`` is any LangChain chat model (the mock, or a cached real model from
     :func:`ucagent.core.llm.backend.get_chat_model`); ``human`` answers step
     checks and escalations; ``tables`` come from a fitted artifact
-    (``CalibrationArtifact.to_tables()``) or default to identity.
+    (``CalibrationArtifact.to_tables()``) or default to identity. ``tier_llm`` is an
+    optional larger model for the ``ask_model`` action (its price goes in
+    ``settings.costs.ask_model``).
     """
-    graph = build_graph(task, llm)
+    graph = build_graph(
+        task, llm, tier_llm=tier_llm, review_again=max_reviews_of(settings.policy) > 1
+    )
     tables = tables or Tables()
     out: list[Trajectory] = []
     checkpointer = graph.checkpointer

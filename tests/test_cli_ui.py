@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import importlib.util
+import re
 from pathlib import Path
 
 from typer.testing import CliRunner
@@ -13,7 +14,8 @@ from ucagent.cli import app
 def test_ui_help_lists_options() -> None:
     result = CliRunner().invoke(app, ["ui", "--help"])
     assert result.exit_code == 0, result.output
-    assert "--port" in result.output and "--config" in result.output
+    text = re.sub(r"\x1b\[[0-9;]*m", "", result.output)  # GitHub Actions gets formatting codes
+    assert "--port" in text and "--config" in text
 
 
 def test_ui_without_streamlit_explains_the_extra(monkeypatch) -> None:

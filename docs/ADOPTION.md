@@ -52,7 +52,7 @@ class ReviewQueue:
         ...                          # return the final answer for the whole case
 ```
 
-In experiments `tasks.base.make_human` builds a simulated human from the task's truths (with optional noise `p_h`, `p_e`); `ucagent demo` uses a terminal; a production queue would enqueue the payload and block, or return a placeholder and resume the thread later (the graph is checkpointed at the interrupt).
+In experiments `tasks.base.make_human` builds a simulated human from the task's truths (with optional noise `p_h`, `p_e`, or a reviewer that misses wrong answers at a set rate, `oracle.reviewer`, whose reply says whether it accepted the step); `ucagent demo` uses a terminal; a production queue would enqueue the payload and block, or return a placeholder and resume the thread later (the graph is checkpointed at the interrupt).
 
 ## 3. Run it
 

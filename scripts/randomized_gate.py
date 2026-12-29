@@ -120,14 +120,22 @@ def _run(suite_dir: Path, policy: str, split: str, knob: float | None) -> pd.Dat
     return pd.read_parquet(path).set_index("instance_id").sort_index()
 
 
-def build_tree(suite_dir: Path, task: Any, split: str, grid: Sequence[float]) -> Tree:
-    """Both branches of every question, from the uncontrolled run and the run that checks all."""
+def build_tree(
+    suite_dir: Path, task: Any, split: str, grid: Sequence[float], two_step_only: bool = False
+) -> Tree:
+    """Both branches of every question, from the uncontrolled run and the run that checks all.
+
+    With ``two_step_only`` the questions of three or more steps are left out (FinQA), since the
+    two recorded branches do not cover what a rule meets on them.
+    """
     none = _run(suite_dir, "none", split, None)
     every = _run(suite_dir, RANDOM, split, min(grid))
     if not none.index.equals(every.index):
         raise SystemExit(f"{suite_dir.name}: the two runs of {split} hold other questions")
     has_truth = getattr(task, "has_local_truth", None)
-    ids = tuple(str(i) for i in none.index)
+    ids = tuple(
+        str(i) for i in none.index if not two_step_only or task.get_instance(str(i)).n_steps == 2
+    )
     unanimous = np.zeros((len(ids), 3), dtype=bool)
     wrong = np.zeros((len(ids), 2, 2), dtype=bool)
     for n, iid in enumerate(ids):
@@ -158,7 +166,7 @@ def reproduce(suite_dir: Path, tree: Tree, split: str, grid: Sequence[float]) ->
     draws = coins(tree.ids, 0)
     compared = differing = 0
     for q in grid:
-        recorded = _run(suite_dir, RANDOM, split, q)
+        recorded = _run(suite_dir, RANDOM, split, q).loc[list(tree.ids)]
         errors, checks = decide(tree, q, draws, ties=False)
         compared += len(tree.ids)
         differing += int(
@@ -170,13 +178,64 @@ def reproduce(suite_dir: Path, tree: Tree, split: str, grid: Sequence[float]) ->
     return compared, differing
 
 
+def select_subset(
+    suite_dir: Path, policy: str, alpha: float, calib_ids: Sequence[str], test_ids: Sequence[str]
+) -> pr.Selection:
+    """``preprint_results.select`` on a subset of the questions, read from the recorded runs.
+
+    Each calibration run of the controller's grid is counted on ``calib_ids`` only, the knob is
+    selected by the same Learn-then-Test walk, and the test point is read on ``test_ids``.
+    """
+    cal = pr._base(suite_dir).get("calibration", {})
+    grid = pr._grid(suite_dir)
+    sub = grid[grid["policy"] == policy]
+    calib = sub[sub["split"] == "calib"].dropna(subset=["knob"])
+    if calib.empty:
+        return pr.Selection(policy, alpha, feasible=False)
+    points = []
+    for knob in calib["knob"]:
+        frame = _run(suite_dir, policy, "calib", float(knob)).loc[list(calib_ids)]
+        points.append((float(knob), len(frame), int((~frame["final_correct"].astype(bool)).sum())))
+    res = calibrate_knob(
+        policy,
+        points,
+        alpha=alpha,
+        delta=float(cal.get("delta", 0.1)),
+        pvalue=cal.get("pvalue", "binomial"),
+        seed=int(sub["seed"].iloc[0]),
+        grid=configured_knobs(suite_dir, policy),
+    )
+    if not res.feasible or res.knob_star is None or res.selected is None:
+        return pr.Selection(policy, alpha, feasible=False)
+    if not ((sub["split"] == "test") & ((sub["knob"] - res.knob_star).abs() < 1e-9)).any():
+        return pr.Selection(policy, alpha, feasible=False)
+    test = _run(suite_dir, policy, "test", float(res.knob_star)).loc[list(test_ids)]
+    return pr.Selection(
+        policy,
+        alpha,
+        feasible=True,
+        knob=float(res.knob_star),
+        calib_errors=round(float(res.selected.risk_hat) * len(calib_ids)),
+        n_calib=len(calib_ids),
+        test_error=float((~test["final_correct"].astype(bool)).mean()),
+        test_cost=float(test["total_cost"].mean()),
+        interventions=float(test["n_interventions"].mean()),
+    )
+
+
 def _cell(sel: pr.Selection) -> str:
     if not sel.feasible or sel.test_error is None or sel.test_cost is None:
         return "not selected"
     return f"{sel.test_error:.3f} at {sel.test_cost:.2f}"
 
 
-def report(results: Path, bench: pb.Benchmark, targets: Sequence[float], seeds: int) -> list[str]:
+def report(
+    results: Path,
+    bench: pb.Benchmark,
+    targets: Sequence[float],
+    seeds: int,
+    two_step_only: bool = False,
+) -> list[str]:
     """The rule on one benchmark: the reproduction, then each target."""
     suite_dir = results / bench.pattern.format(AGREEMENT)
     stored = SuiteConfig.model_validate(
@@ -188,7 +247,12 @@ def report(results: Path, bench: pb.Benchmark, targets: Sequence[float], seeds: 
         raise SystemExit(f"{suite_dir.name}: random asking has no grid")
     delta = float(stored.base.calibration.delta)
     price = float(stored.base.control.costs.ask_human)
-    trees = {split: build_tree(suite_dir, task, split, grid) for split in ("calib", "test")}
+    trees = {
+        split: build_tree(suite_dir, task, split, grid, two_step_only)
+        for split in ("calib", "test")
+    }
+    full = {split: len(_run(suite_dir, "none", split, None)) for split in ("calib", "test")}
+    subset = any(len(trees[split].ids) < full[split] for split in trees)
     compared = differing = 0
     for split, tree in trees.items():
         c, d = reproduce(suite_dir, tree, split, grid)
@@ -202,9 +266,17 @@ def report(results: Path, bench: pb.Benchmark, targets: Sequence[float], seeds: 
     ]
     if differing:
         raise SystemExit("\n".join(out) + "\nThe records do not determine the rule here: stop.")
+    if subset:
+        out.append(
+            f"- Two-step questions only: {len(trees['calib'].ids)} of {full['calib']} calibration "
+            f"and {len(trees['test'].ids)} of {full['test']} test questions; the three reference "
+            "gates are selected again on them from their recorded runs."
+        )
     n = len(trees["calib"].ids)
     floor = int(decide(trees["calib"], 1.0, coins(trees["calib"].ids, 0), ties=True)[0].sum())
-    base = float(_run(suite_dir, "none", "test", None)["total_cost"].mean())
+    base = float(
+        _run(suite_dir, "none", "test", None).loc[list(trees["test"].ids)]["total_cost"].mean()
+    )
     every_step = base + 2 * price
     out += [
         f"- Calibration questions left wrong when only disagreements are checked: {floor} of {n}.",
@@ -224,11 +296,19 @@ def report(results: Path, bench: pb.Benchmark, targets: Sequence[float], seeds: 
                 continue
             errors, checks = decide(trees["test"], star, coins(trees["test"].ids, seed), ties=True)
             rows.append((seed, star, int(errors.sum()), base + price * float(checks.mean())))
-        refs = [
-            pr.select(suite_dir, pb.GATE, alpha),
-            pr.select(stated_dir, pb.GATE, alpha),
-            pr.select(suite_dir, RANDOM, alpha),
-        ]
+        if subset:
+            ids = (trees["calib"].ids, trees["test"].ids)
+            refs = [
+                select_subset(suite_dir, pb.GATE, alpha, *ids),
+                select_subset(stated_dir, pb.GATE, alpha, *ids),
+                select_subset(suite_dir, RANDOM, alpha, *ids),
+            ]
+        else:
+            refs = [
+                pr.select(suite_dir, pb.GATE, alpha),
+                pr.select(stated_dir, pb.GATE, alpha),
+                pr.select(suite_dir, RANDOM, alpha),
+            ]
         first = next((r for r in rows if r[0] == 0), None)
         seed0 = (
             "not selected"
@@ -266,6 +346,12 @@ def main(argv: Sequence[str] | None = None) -> None:
     parser.add_argument(
         "--targets", default=None, help="comma-separated; default: each benchmark's own targets"
     )
+    parser.add_argument(
+        "--two-step-only",
+        action="store_true",
+        help="keep the two-step questions of every benchmark, FinQA included",
+    )
+    parser.add_argument("--label", default=None, help="only benchmarks whose label contains this")
     args = parser.parse_args(argv)
     only = None if args.targets is None else [float(x) for x in args.targets.split(",")]
     out = [
@@ -277,11 +363,13 @@ def main(argv: Sequence[str] | None = None) -> None:
         "",
     ]
     for bench in pb.benchmarks(args.suites):
-        if "FinQA" in bench.label:
+        if args.label is not None and args.label not in bench.label:
+            continue
+        if "FinQA" in bench.label and not args.two_step_only:
             continue  # chains of two to four steps: the two recorded branches do not cover them
         targets = [t for t in bench.targets if only is None or t in only]
         if targets:
-            out += report(args.results, bench, targets, args.seeds)
+            out += report(args.results, bench, targets, args.seeds, args.two_step_only)
     print("\n".join(out))
 
 

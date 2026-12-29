@@ -55,3 +55,17 @@ def register_forced(name: str, script: dict[tuple[int, int], tuple[Action, int |
     FORCED[name] = script
     register_policy(name, ForcedSequencePolicy)
     return name
+
+
+class ForcedTwoReviews(ForcedSequencePolicy):
+    """A scripted policy that may ask for a second review of a step (``max_reviews = 2``)."""
+
+    max_reviews = 2
+
+
+def register_two_reviews(
+    name: str, script: dict[tuple[int, int], tuple[Action, int | None]]
+) -> str:
+    FORCED[name] = script
+    register_policy(name, ForcedTwoReviews)
+    return name

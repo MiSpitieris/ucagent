@@ -27,6 +27,11 @@ Everything the uncertainty estimators see is local, so `eps_i` is calibrated on 
 - Future factor `G_i = E[prod_{l>i} (1 - w_l eps_l)]` under policy `none`, per `(n, i)`; default 1.
   - **Convention of the fit (stated 2026-11-18, after an independent review).** The mean is over the training questions, and a later step that is off track there has no label and enters the product as certain to survive. So `G_i` is not the survival of the later steps given that the chain is on track at `i`. On MuSiQue with confidence-weighted agreement 560 of the 600 second hops have a label; the stored `G_1` is 0.853, and one minus the mean estimated error of the labelled second hops is 0.843 (`scripts/rule_actions.py --future`). The rule and the budgeted controller therefore see slightly too little future risk. Changing the fit would change their decisions, so it waits for a replay with predictions; the gate does not use `G`.
 - Projected final risk if step `i` is committed as is: `Rhat_i = 1 - S_{i-1} (1 - w_i eps_i) G_i`.
+- **Fix factor (opt-in, `risk.fix_factor`, 2026-11-30).**
+  - **Why.** `G_i` averages the later steps' survival over all training questions. But a correction pays off only on questions whose step `i` is wrong, and those are harder.
+  - **The option.** `risk.fix_factor: {"n:i": F}` gives `F_(n,i) = E[Delta_i | step i locally wrong, on track]`, the net drop in final error when a wrong step `i` is corrected. Where it is given, it replaces `w_i G_i` in the value of a check and of a resample: `Delta = S F (eps - p_h)` and `S F (eps - ehat_r)`.
+  - **What keeps `G`.** The projection of proceeding, the hand-over and the backtrack. A step that is right is assumed to gain nothing from a check.
+  - **Unset, nothing changes.** The key is left out of configuration dumps.
 
 **Assumptions (flagged in code with `# OPEN-QUESTION:`):** local errors are independent across steps; influence is one number per step; `G` and the resample table are estimated under `none` although actions change later steps (the LTT guarantee covers the end-to-end effect, these tables do not).
 
@@ -43,6 +48,30 @@ With `S = S_{i-1}`, `G = G_i`, `w = w_i`, `eps = eps_i`:
 | escalate | `p_e` | `Rhat - p_e` | `c_e` |
 
 with `S_new = S_{j-1} (1 - w_j ehat_r(u_j, K')) prod_{l=j+1..i} (1 - w_l ebar_l)`.
+
+With a fix factor (section 3), `S F` replaces `S G w` in the rows of `ask_human` and `resample`.
+
+**A larger model (`ask_model`, 2026-12-01).** Where a tier model is configured (`llm.tier`, price `costs.ask_model`), a step can be put to it once.
+- **What it does.** It answers the step's prompt once. The answer either agrees with the agent's committed answer (by the task's judge) or differs.
+- **Its rates.** For each group g of steps (the agent's `K` samples form one cluster, or several), `risk.tier_effects` holds what the larger model does. These rates are measured on training steps.
+  - When the agent is wrong: it answers right (`f`), gives the same wrong answer (`s_w`) or another wrong one (`o`).
+  - When the agent is right: the same answer (`s_r`), another right one (`d`) or a wrong one (`b`).
+- **The posterior after its answer.** Assume the rates do not depend on `eps` within a group. Then Bayes' rule gives:
+  - `P_same = eps s_w + (1 - eps) s_r`, and the shared answer errs with `eps_same = eps s_w / P_same`;
+  - when they differ, the larger model's answer errs with `(eps o + (1 - eps) b) / P_diff` and the agent's with `eps (f + o) / P_diff`.
+- **What is committed.** After agreement, the agent's string. After a difference, the larger model's answer (the cascades), or the answer with the lower posterior error (`marginal_tier`).
+- **Its value is two-stage** (`tier_plan_value`). After each outcome `a` the controller asks the expert iff `S G w (eps_a - p_h) > tau c_h`; that is the rule it applies at the next decision. So:
+  - `Delta = S G w (eps - sum_a P_a e_a)`, with `e_a = p_h` after an expert check and `eps_a` otherwise;
+  - the cost is `c_m + c_h sum_a P_a [expert after a]`.
+
+  A one-step value would ignore the expert check that may follow, and with it the information the answer carries.
+
+**A fallible reviewer (`risk.reviewer`, 2026-12-02).** The row of `ask_human` assumes that a review leaves the error `p_h`, whatever the step. A reviewer can instead be described by what it does with the answer it is shown: it keeps a wrong one with probability `m` (a miss) and replaces a right one by a wrong one with probability `s` (a spoil).
+- **The error a review is expected to leave** is `eps m + (1 - eps) s`, so `Delta = S G w (eps - eps m - (1 - eps) s)`. With `s > 0` a review of a confident step has a negative value.
+- **The error left given the reviewer's verdict.** After an acceptance, `eps m / (eps m + (1 - eps)(1 - s))`; after a change, `(1 - eps) s / (eps (1 - m) + (1 - eps) s)`. The two average to the expected error above. A zero denominator gives 0, so `m = s = 0` commits the error 0, as `p_h = 0` does.
+- **The prior is capped at 0.99** in these posteriors. The calibration maps top out at exactly 1.0; with it an acceptance would leave the error at 1 and the survival at 0, and no later step would be worth a review.
+- **A later review of the same step** uses `repeat_miss` in place of `m` where it is set (reviewers whose misses are correlated).
+- **The verdict is the reviewer's action, not its string.** The simulated reviewer writes the local truth for an accepted right answer, so comparing strings would give the label away.
 
 **What a resample is (2026-11-08, review findings R1 and R2).** A resample *expands* the step's batch: the same prompt is sampled at indices `K..K'-1`, the step is re-estimated on all `K'` samples, and `eps` comes from the map fitted for `K'`-sample batches. That is exactly the experiment the resample-effect table is fitted on (`observations_from` estimates `u` at `K` from the first `K` and at `K'` from all `K'` samples of one draw), so `ehat_r(u, K')` was, until 2026-11-17, the conditional expectation of the post-action `eps` given the pre-action `u`, held as a table of means over ranges of `u` (the paragraph after this one has the present estimate), and the action costs only the `K' - K` extra draws. A backtrack to `j` expands step `j` the same way (its context `history[:j-1]` is unchanged, so its prompt is), then redoes the later steps with `K` fresh samples each at their position means `ebar_l`. One expansion per batch is all the table describes: a step that already holds `K'` samples is neither resampled nor a backtrack target, and with `K' = K` neither action exists. Before this date the runtime drew a fresh `K'` batch at a new attempt and mapped it through the `K` map, which the fitted table did not describe; the runs recorded up to then are "as run" (see `DECISIONS.md`). The backtrack target is the committed step with the largest `w_j eps_j`, feasible only if its share of `R_{i-1}` is at least `backtrack_min_share` and its batch can still be expanded. `resample` is never chosen without a fitted resample table. The "committed projection" (same formulas with `G = 1`) is what the budgeted controller's model-based risk budget uses.
 
@@ -62,6 +91,21 @@ For `ask_human` with small `eps` the rule reduces to gating on `S_{i-1} G_i w_i 
 - **Budgeting is predicted not to help for objective (A)**: a per-trajectory budget tightens the threshold as `R_{i-1}` grows, the opposite of the Lagrangian rule. This is hypothesis H3c; the experiment can falsify it, and if `budgeted` wins that points at dependence between steps.
 
 The rule is myopic; the exact dynamic programme over `(i, S)` is an optional reference controller.
+
+**When the rule can beat the gate.** With one useful action (a check), one price, one effect (`p_h = 0`) and a consequence that varies little across steps (`S`, `G`, `w` near constant, as on two-step chains), the cheapest policy for an error target checks the steps of highest calibrated error: the gate. The rule can only gain where prices, effects or consequences differ between steps.
+
+**With a fallible reviewer and a second review (`marginal_review`, 2026-12-02).** Two options, proceed or review, valued as in section 4, and a step that has been reviewed is decided again at the error its reviewer's verdict leaves, up to two reviews.
+- **The myopic rule is the best two-review plan when `s = 0`.** The error after an acceptance is below the prior, so if a first review is not worth its price a second one is not either: no first review is asked only for the second it opens.
+- **It is a two-threshold rule.** With `S = G = w = 1` and `t = tau c / (1 - m)`: review iff `eps > t`; review an accepted answer again iff `eps > t / (m + t (1 - m))`. The ratio of the two thresholds, `1 / (m + t (1 - m))`, falls from `1 / m` at small `t` towards 1. A hand-built rule with a fixed ratio (`review_band1`, `review_band2`, `review_band4`) can therefore come close, and the chain terms `S` and `G` are what the controller adds (`gate_review` is the same rule without them).
+- **Not offered:** resample, backtrack and handover. With them a fallible reviewer leads to states no recorded run holds, and at `tau = 0` the price of a handover drops out, so `marginal` hands every question over.
+
+**With a middle tier (`marginal_tier`, 2026-12-01).** Three options: proceed, ask the larger model, ask the expert. They are valued as in section 4. Ties go to proceed, then the expert.
+- **Not offered:** resample, backtrack and handover, so the controller has exactly the options of the threshold cascades it is compared with.
+- **The cascades:**
+  - `cascade_verify`: the larger model if `w eps > tau`; then the expert if its answer differs.
+  - `cascade_band2`: the same, plus the expert directly if `w eps > 2 tau`.
+  - `gate_tier`: the larger model only.
+- **Monotone in the knob.** For a fixed step, the value of each option is a maximum of linear functions of `tau` that decrease, so whether the controller acts at all is monotone in its knob, as Learn-then-Test's ordering assumes. This is tested.
 
 ## 6. The budgeted controller (`budgeted`): a model-based per-output risk budget
 

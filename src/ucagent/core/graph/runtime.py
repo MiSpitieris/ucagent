@@ -22,13 +22,82 @@ TABLES_KEY = "ucagent_tables"
 
 
 class CostTable(BaseModel, frozen=True):
-    """Costs in one abstract unit (Appendix B defaults); none may be negative."""
+    """Costs in one abstract unit (Appendix B defaults); none may be negative.
+
+    ``ask_model`` prices one answer of the larger model (the middle tier). It has no default:
+    it is set where a tier model is configured, and left out of dumps when unset, so that the
+    default configuration and every stored one read and dump exactly as before.
+    """
 
     llm_call: float = Field(0.01, ge=0.0)
     resample: float = Field(0.0, ge=0.0)
     backtrack: float = Field(0.5, ge=0.0)
     ask_human: float = Field(1.0, ge=0.0)
     escalate: float = Field(10.0, ge=0.0)
+    ask_model: float | None = Field(None, ge=0.0, exclude_if=lambda v: v is None)
+
+
+class TierRates(BaseModel, frozen=True):
+    """What the larger model does with the steps of one group, measured on training steps.
+
+    When the agent's committed answer is locally wrong, the larger model answers right
+    (``fix``), gives the same wrong answer again (``same_wrong``) or another wrong one
+    (``other_wrong``). When it is right, the larger model gives the same answer
+    (``same_right``), another right one (``differs_right``) or a wrong one (``breaks``).
+    "Same" is the task's equivalence judge. Each triple sums to one.
+    """
+
+    fix: float = Field(ge=0.0, le=1.0)
+    same_wrong: float = Field(ge=0.0, le=1.0)
+    other_wrong: float = Field(ge=0.0, le=1.0)
+    same_right: float = Field(ge=0.0, le=1.0)
+    differs_right: float = Field(ge=0.0, le=1.0)
+    breaks: float = Field(ge=0.0, le=1.0)
+
+    @model_validator(mode="after")
+    def _triples_sum_to_one(self) -> TierRates:
+        wrong = self.fix + self.same_wrong + self.other_wrong
+        right = self.same_right + self.differs_right + self.breaks
+        if abs(wrong - 1.0) > 1e-9 or abs(right - 1.0) > 1e-9:
+            raise ValueError(f"tier rates must sum to one per triple, got {wrong} and {right}")
+        return self
+
+
+class TierEffects(BaseModel, frozen=True):
+    """The larger model's rates for steps whose ``K`` samples agree (one cluster) or not."""
+
+    agree: TierRates
+    disagree: TierRates
+
+    def rates(self, n_clusters: int) -> TierRates:
+        """The rates of a step whose batch forms ``n_clusters`` clusters."""
+        return self.agree if n_clusters <= 1 else self.disagree
+
+
+class ReviewerRates(BaseModel, frozen=True):
+    """A fallible reviewer of single steps, by what it does with the answer it is shown.
+
+    ``miss``: the answer is locally wrong and the reviewer keeps it. ``spoil``: the answer is
+    right and the reviewer replaces it with a wrong one. ``repeat_miss``: the miss rate of a
+    later review of the same step (unset: ``miss`` again, reviewers that miss independently).
+    ``seed``: the reviewer's draw (unset: the run's seed), so that several reviewers can be
+    drawn for the same questions.
+
+    The same model serves twice: as ``oracle.reviewer`` it is what the simulated reviewer
+    does, as ``risk.reviewer`` it is what a controller believes about the reviewer. Both are
+    opt-in and left out of dumps when unset.
+    """
+
+    miss: float = Field(0.0, ge=0.0, le=1.0)
+    spoil: float = Field(0.0, ge=0.0, le=1.0)
+    repeat_miss: float | None = Field(None, ge=0.0, le=1.0, exclude_if=lambda v: v is None)
+    seed: int | None = Field(None, exclude_if=lambda v: v is None)
+
+    def miss_at(self, reviews_done: int) -> float:
+        """The miss rate of the next review of a step that has had ``reviews_done`` reviews."""
+        if reviews_done > 0 and self.repeat_miss is not None:
+            return self.repeat_miss
+        return self.miss
 
 
 class RunSettings(BaseModel, frozen=True):
@@ -63,11 +132,26 @@ class RunSettings(BaseModel, frozen=True):
     force_answers: dict[int, str] = Field(default_factory=dict)
     # "step:attempt" -> decision used instead of the policy's (human override, see session.py)
     force_decisions: dict[str, Decision] = Field(default_factory=dict)
+    # the larger model's rates (risk.tier_effects); read by the ask_model node and marginal_tier
+    tier_effects: TierEffects | None = Field(None, exclude_if=lambda v: v is None)
+    # a fallible reviewer of single steps: what the simulated one does (oracle.reviewer) and
+    # what the controller believes about it (risk.reviewer); see ReviewerRates
+    reviewer: ReviewerRates | None = Field(None, exclude_if=lambda v: v is None)
+    reviewer_belief: ReviewerRates | None = Field(None, exclude_if=lambda v: v is None)
 
     @model_validator(mode="after")
     def _k_prime_covers_k(self) -> RunSettings:
         if self.K_prime < self.K:
             raise ValueError(f"K_prime ({self.K_prime}) must be at least K ({self.K})")
+        return self
+
+    @model_validator(mode="after")
+    def _one_reviewer_model(self) -> RunSettings:
+        if self.reviewer is not None and (self.p_h > 0 or self.oracle_scope == "global"):
+            raise ValueError(
+                "oracle.reviewer replaces p_h and needs the local scope: "
+                "set p_h to 0 and scope to local"
+            )
         return self
 
 
@@ -80,10 +164,13 @@ def recursion_limit_for(n_steps: int, settings: RunSettings) -> int:
     revisit every step once more, with its own resamples and asks, so the
     per-step allowance is multiplied by ``1 + max_backtracks``; the backtrack
     nodes, ``finish`` and ``escalate`` are added on top. Review finding R11:
-    the earlier additive bound rejected legal sequences.
+    the earlier additive bound rejected legal sequences. Where the larger model is priced
+    (``costs.ask_model``), a step may also go through ``ask_model`` and a second ``control``:
+    2 more per visit, and nothing more otherwise.
     """
     visits = 1 + settings.max_backtracks
-    per_visit = 4 + 5 * settings.max_resamples + 1
+    tier = 2 if settings.costs.ask_model is not None else 0
+    per_visit = 4 + 5 * settings.max_resamples + 1 + tier
     return visits * n_steps * per_visit + settings.max_backtracks + 2 + 10
 
 
@@ -132,6 +219,7 @@ def init_state(instance: Instance, settings: RunSettings) -> TrajectoryState:
         "prompt": [],
         "history": [],
         "samples": {},
+        "tier_answers": {},
         "pending": None,
         "survival": 1.0,
         "interventions": [],

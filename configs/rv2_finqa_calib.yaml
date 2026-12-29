@@ -1,0 +1,177 @@
+# Written by scripts/reviewer_study.py; registered in docs/next_steps/PREDICTIONS_REVIEWER.md before any run.
+# Replayed from the response cache with no model call allowed.
+kind: suite
+suite_id: rv2_finqa_calib
+base:
+  run_id: rv2_finqa_calib
+  seed: 0
+  task:
+    name: finqa
+    data_dir: data/finqa
+    n_steps: 2
+    n_distractors: 6
+    n_instances:
+      train: 600
+      calib: 200
+      test: 200
+    offset:
+      calib: 0
+      test: 0
+    seed: 0
+    protocol: 2
+  llm:
+    backend: ollama:gpt-oss:20b
+    K: 5
+    K_prime: 10
+    temperature: 0.7
+    model_kwargs:
+      reasoning: low
+      num_ctx: 8192
+      num_predict: 1024
+  uq:
+    estimator: confidence_agreement
+    equivalence: numeric
+    artifact: results/fx_finqa2_confagree/artifacts/seed0.json
+  risk:
+    propagation: weighted
+    influence: ones
+  control:
+    alpha: 0.2
+    spending: linear
+    costs:
+      llm_call: 0.01
+      resample: 0.0
+      backtrack: 0.5
+      ask_human: 1.0
+      escalate: 10.0
+    max_resamples: 1
+    max_backtracks: 1
+  oracle:
+    scope: local
+    p_h: 0.0
+    p_e: 0.0
+  calibration:
+    method: ltt
+    delta: 0.1
+    pvalue: binomial
+  limits:
+    max_llm_calls: 109000
+    max_concurrency: 4
+policies:
+  review_band1:
+    kind: linear
+    min: 0.02
+    max: 0.6
+    points: 30
+  review_band2:
+    kind: linear
+    min: 0.02
+    max: 0.6
+    points: 30
+  review_band4:
+    kind: linear
+    min: 0.02
+    max: 0.6
+    points: 30
+  gate_review:
+    kind: linear
+    min: 0.02
+    max: 0.6
+    points: 30
+  marginal_review:
+    kind: linear
+    min: 0.02
+    max: 0.8
+    points: 40
+seeds:
+- 0
+splits:
+- calib
+extra_points:
+- policy: review_band1
+  label: k0
+  knob: 0.0
+- policy: review_band2
+  label: k0
+  knob: 0.0
+- policy: review_band4
+  label: k0
+  knob: 0.0
+- policy: gate_review
+  label: k0
+  knob: 0.0
+- policy: marginal_review
+  label: k0
+  knob: 0.0
+variants:
+- label: m10
+  overrides:
+    oracle:
+      reviewer:
+        miss: 0.1
+    risk:
+      reviewer:
+        miss: 0.1
+- label: m20
+  overrides:
+    oracle:
+      reviewer:
+        miss: 0.2
+    risk:
+      reviewer:
+        miss: 0.2
+- label: m30
+  overrides:
+    oracle:
+      reviewer:
+        miss: 0.3
+    risk:
+      reviewer:
+        miss: 0.3
+- label: m20s1
+  overrides:
+    oracle:
+      reviewer:
+        miss: 0.2
+        seed: 1
+    risk:
+      reviewer:
+        miss: 0.2
+- label: m20s2
+  overrides:
+    oracle:
+      reviewer:
+        miss: 0.2
+        seed: 2
+    risk:
+      reviewer:
+        miss: 0.2
+- label: m20s3
+  overrides:
+    oracle:
+      reviewer:
+        miss: 0.2
+        seed: 3
+    risk:
+      reviewer:
+        miss: 0.2
+- label: m20s4
+  overrides:
+    oracle:
+      reviewer:
+        miss: 0.2
+        seed: 4
+    risk:
+      reviewer:
+        miss: 0.2
+- label: m20r50
+  overrides:
+    oracle:
+      reviewer:
+        miss: 0.2
+        repeat_miss: 0.5
+    risk:
+      reviewer:
+        miss: 0.2
+        repeat_miss: 0.5
+fit_artifact: false

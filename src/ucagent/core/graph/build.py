@@ -8,9 +8,13 @@
     control --backtrack--> backtrack -> prepare_step
     control --ask_human--> ask_human (interrupt) -> prepare_step | finish
     control --escalate--> escalate (interrupt) -> finish -> END
+    control --ask_model--> ask_model -> control      (only with a tier model)
+    ask_human -> control                             (only with the review route)
 
 No prebuilt agent, no hidden control flow. The diagram in ``docs/DESIGN.md``
-is generated from this function by ``scripts/export_graph.py``.
+is generated from this function by ``scripts/export_graph.py``; it is the graph
+without a tier model and without the review route, which is the graph every run
+before those two additions compiled.
 """
 
 from __future__ import annotations
@@ -24,7 +28,7 @@ from langgraph.checkpoint.serde.jsonplus import JsonPlusSerializer
 from langgraph.graph import END, START, StateGraph
 from langgraph.graph.state import CompiledStateGraph
 
-from ucagent.core.graph.nodes import GraphNodes, route_after_commit
+from ucagent.core.graph.nodes import GraphNodes, route_after_commit, route_after_review
 from ucagent.core.graph.state import SamplePayload, TrajectoryState
 from ucagent.core.protocols import Task
 
@@ -73,29 +77,44 @@ def build_graph(
     task: Task,
     llm: BaseChatModel,
     checkpointer: BaseCheckpointSaver[Any] | None = None,
+    tier_llm: BaseChatModel | None = None,
+    review_again: bool = False,
 ) -> Graph:
     """Compile the control loop for ``task`` and ``llm``.
 
     Policy, estimator, ``K`` and costs are not arguments: they are read from
-    ``config["configurable"]`` at run time (see ``runtime.make_config``).
+    ``config["configurable"]`` at run time (see ``runtime.make_config``). With
+    ``tier_llm`` (a larger model) the graph also has the ``ask_model`` node; without
+    it the graph is exactly the one compiled before that action existed. With
+    ``review_again`` a reviewed step can go back to ``control`` to be decided again
+    (a policy that may ask for a second review, ``control.base.max_reviews_of``);
+    without it ``ask_human`` always commits, as before.
     """
-    nodes = GraphNodes(task, llm)
+    nodes = GraphNodes(task, llm, tier_llm, review_again)
     g: StateGraph[TrajectoryState, None, TrajectoryState, TrajectoryState] = StateGraph(
         TrajectoryState
     )
+    destinations: tuple[str, ...] = (
+        "prepare_step",
+        "resample",
+        "backtrack",
+        "ask_human",
+        "escalate",
+        "finish",
+    )
+    if tier_llm is not None:
+        destinations = (*destinations, "ask_model")
     g.add_node("prepare_step", nodes.prepare_step)
     g.add_node("sample", nodes.sample, input_schema=SamplePayload)
     g.add_node("estimate", nodes.estimate)
-    g.add_node(
-        "control",
-        nodes.control,
-        destinations=("prepare_step", "resample", "backtrack", "ask_human", "escalate", "finish"),
-    )
+    g.add_node("control", nodes.control, destinations=destinations)
     g.add_node("resample", nodes.resample)
     g.add_node("backtrack", nodes.backtrack)
     g.add_node("ask_human", nodes.ask_human)
     g.add_node("escalate", nodes.escalate)
     g.add_node("finish", nodes.finish)
+    if tier_llm is not None:
+        g.add_node("ask_model", nodes.ask_model)
 
     g.add_edge(START, "prepare_step")
     g.add_conditional_edges("prepare_step", nodes.fan_out, ["sample"])
@@ -103,8 +122,15 @@ def build_graph(
     g.add_edge("estimate", "control")
     g.add_edge("resample", "prepare_step")
     g.add_edge("backtrack", "prepare_step")
-    g.add_conditional_edges("ask_human", route_after_commit, ["prepare_step", "finish"])
+    if review_again:
+        g.add_conditional_edges(
+            "ask_human", route_after_review, ["control", "prepare_step", "finish"]
+        )
+    else:
+        g.add_conditional_edges("ask_human", route_after_commit, ["prepare_step", "finish"])
     g.add_edge("escalate", "finish")
+    if tier_llm is not None:
+        g.add_edge("ask_model", "control")
     g.add_edge("finish", END)
     return g.compile(checkpointer=checkpointer or make_checkpointer())
 

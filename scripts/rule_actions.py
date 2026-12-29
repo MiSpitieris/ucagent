@@ -126,7 +126,10 @@ class Resample:
 
 def expected_after(numbers: dict[str, float]) -> float | None:
     """The error a decision expected after a resample, from the numbers it recorded."""
-    scale = numbers.get("S_prev", 0.0) * numbers.get("G", 0.0) * numbers.get("w", 0.0)
+    if "F" in numbers:  # a fix factor replaced w G in the value of the resample
+        scale = numbers.get("S_prev", 0.0) * numbers["F"]
+    else:
+        scale = numbers.get("S_prev", 0.0) * numbers.get("G", 0.0) * numbers.get("w", 0.0)
     if "delta_resample" not in numbers or "eps" not in numbers or scale <= 0.0:
         return None
     return numbers["eps"] - numbers["delta_resample"] / scale

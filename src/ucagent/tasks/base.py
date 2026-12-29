@@ -13,7 +13,7 @@ import random
 from typing import Any
 
 from ucagent.core.graph.human import OracleResumer
-from ucagent.core.graph.runtime import RunSettings
+from ucagent.core.graph.runtime import ReviewerRates, RunSettings
 from ucagent.core.protocols import HumanInterface, Instance, Task
 from ucagent.core.utils import stable_hash
 
@@ -40,17 +40,41 @@ def _wrong_answer(task: Task, instance: Instance, i: int, current: str, rng: ran
 
 
 class LocalOracle:
-    """Checks one step locally; wrong with probability ``p_h``."""
+    """Checks one step locally; wrong with probability ``p_h``, or as ``reviewer`` says.
 
-    def __init__(self, task: Task, p_h: float = 0.0, seed: int = 0) -> None:
-        self.task, self.p_h, self.seed = task, p_h, seed
+    Two models of a reviewer who errs, never both (``RunSettings`` refuses the pair).
 
-    def __call__(self, payload: dict[str, Any]) -> str:
+    ``p_h``: with that probability the reply is a wrong answer, whatever the agent answered.
+
+    ``reviewer`` (``ReviewerRates``): the reviewer looks at the committed answer. A locally
+    wrong one is kept with probability ``miss`` (a later review of the step: ``repeat_miss``)
+    and corrected otherwise; a right one is replaced by a wrong answer with probability
+    ``spoil`` and accepted otherwise. The reply is then ``{"answer", "accepted"}``. An accepted
+    right answer comes back as the local truth, the string a perfect reviewer writes, so that
+    with no misses the committed answers are those of the recorded runs; it follows that the
+    reply's string tells a right answer from a missed one, and only ``accepted`` may be read as
+    the reviewer's verdict. One uniform draw per question, step and decision round decides, so
+    a higher rate adds errors and removes none, and every policy meets the same reviewer.
+    """
+
+    def __init__(
+        self,
+        task: Task,
+        p_h: float = 0.0,
+        seed: int = 0,
+        reviewer: ReviewerRates | None = None,
+    ) -> None:
+        self.task, self.p_h, self.seed, self.reviewer = task, p_h, seed, reviewer
+
+    def __call__(self, payload: dict[str, Any]) -> str | dict[str, Any]:
         """Answer a ``check_step`` payload."""
         instance = self.task.get_instance(payload["instance_id"])
         i, current = int(payload["step"]), str(payload["current"])
         has_local_truth = getattr(self.task, "has_local_truth", None)
-        if has_local_truth is not None and not has_local_truth(instance, i, current):
+        off_track = has_local_truth is not None and not has_local_truth(instance, i, current)
+        if self.reviewer is not None:
+            return self._review(self.reviewer, instance, i, current, payload, off_track)
+        if off_track:
             # the chain is already off track: a local reviewer can only confirm the step
             return str(payload.get("committed", ""))
         if self.p_h > 0:
@@ -60,6 +84,34 @@ class LocalOracle:
             if rng.random() < self.p_h:
                 return _wrong_answer(self.task, instance, i, current, rng)
         return self.task.local_truth(instance, i, current)
+
+    def _review(
+        self,
+        rates: ReviewerRates,
+        instance: Instance,
+        i: int,
+        current: str,
+        payload: dict[str, Any],
+        off_track: bool,
+    ) -> dict[str, Any]:
+        committed = str(payload.get("committed", ""))
+        if off_track:
+            # the chain is already off track: a local reviewer can only confirm the step
+            return {"answer": committed, "accepted": True}
+        seed = self.seed if rates.seed is None else rates.seed
+        rng = random.Random(
+            stable_hash(seed, "local_oracle", instance.instance_id, i, payload["attempt"])
+        )
+        draw = rng.random()
+        truth = self.task.local_truth(instance, i, current)
+        if self.task.is_locally_correct(instance, i, current, committed):
+            if draw < rates.spoil:
+                wrong = _wrong_answer(self.task, instance, i, current, rng)
+                return {"answer": wrong, "accepted": False}
+            return {"answer": truth, "accepted": True}
+        if draw < rates.miss_at(int(payload.get("review", 0))):
+            return {"answer": committed, "accepted": True}
+        return {"answer": truth, "accepted": False}
 
 
 class GlobalOracle:
@@ -99,5 +151,5 @@ def make_human(task: Task, settings: RunSettings) -> OracleResumer:
     if settings.oracle_scope == "global":
         check = GlobalOracle(task)
     else:
-        check = LocalOracle(task, p_h=settings.p_h, seed=settings.seed)
+        check = LocalOracle(task, p_h=settings.p_h, seed=settings.seed, reviewer=settings.reviewer)
     return OracleResumer(check, EscalationOracle(task, p_e=settings.p_e, seed=settings.seed))

@@ -1,0 +1,92 @@
+# Written by scripts/tier_cascade.py --configs; registered in docs/next_steps/PREDICTIONS_TIER.md before any call.
+kind: suite
+suite_id: tier_finqa2_p001_calib
+base:
+  run_id: tier_finqa2_p001_calib
+  seed: 0
+  task:
+    name: finqa
+    data_dir: data/finqa
+    n_steps: 2
+    n_distractors: 6
+    n_instances:
+      train: 600
+      calib: 200
+      test: 200
+    offset:
+      calib: 0
+      test: 0
+    seed: 0
+    protocol: 2
+  llm:
+    backend: ollama:gpt-oss:20b
+    K: 5
+    K_prime: 10
+    temperature: 0.7
+    model_kwargs:
+      reasoning: low
+      num_ctx: 8192
+      num_predict: 1024
+    tier:
+      backend: ollama:gpt-oss:120b
+      temperature: 0.0
+      model_kwargs:
+        reasoning: low
+        num_ctx: 8192
+        num_predict: 1024
+  uq:
+    estimator: confidence_agreement
+    equivalence: numeric
+    artifact: results/tier_finqa2_calib/artifacts/seed0.json
+  risk:
+    propagation: weighted
+    influence: ones
+    tier_effects:
+      agree:
+        fix: 0.2289156626506024
+        same_wrong: 0.7108433734939759
+        other_wrong: 0.060240963855421686
+        same_right: 0.9759036144578314
+        differs_right: 0.012048192771084338
+        breaks: 0.012048192771084338
+      disagree:
+        fix: 0.5661375661375662
+        same_wrong: 0.21693121693121692
+        other_wrong: 0.21693121693121692
+        same_right: 0.8795180722891566
+        differs_right: 0.03614457831325301
+        breaks: 0.08433734939759036
+  control:
+    alpha: 0.2
+    spending: linear
+    costs:
+      llm_call: 0.01
+      resample: 0.0
+      backtrack: 0.5
+      ask_human: 1.0
+      escalate: 10.0
+      ask_model: 0.01
+    max_resamples: 1
+    max_backtracks: 1
+  oracle:
+    scope: local
+    p_h: 0.0
+    p_e: 0.0
+  calibration:
+    method: ltt
+    delta: 0.1
+    pvalue: binomial
+  limits:
+    max_llm_calls: 117000
+    max_concurrency: 4
+policies:
+  marginal_tier:
+    kind: linear
+    min: 0.02
+    max: 0.8
+    points: 40
+seeds:
+- 0
+splits:
+- calib
+fit_artifact: false

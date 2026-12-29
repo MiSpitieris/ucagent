@@ -1,0 +1,39 @@
+# Pilot for a two-tier cascade (owner's approval of 2026-11-12): does a more expensive tier fix
+# the cheap model's errors on training steps, and what does one of its calls cost? Read by
+# scripts/tier_pilot.py. The cheap model is the one of the two suites below (gpt-oss:20b,
+# reasoning low); its training fit is replayed from the cache, so its side makes no call.
+# Predictions and the decision rule are in docs/EXPERIMENTS.md, committed before any call.
+# Calls of a run: 434 steps for each of two tiers and 40 timing calls of the cheap model, 908.
+# The run is started with --call-limit 105184 (950 above the counter of 104,234; the owner's
+# cap on the lifetime counter stays 115,000).
+seed: 0
+suites:
+  - {label: MuSiQue, dir: results/musique_confirm2d_confagree}
+  - {label: "FinQA, repaired", dir: results/finqa2_confagree}
+tiers:
+  # the larger model with the cheap model's settings
+  - name: A
+    backend: "ollama:gpt-oss:120b"
+    temperature: 0.0
+    model_kwargs: {reasoning: low, num_ctx: 8192, num_predict: 1024}
+  # the cheap model's weights, thinking harder
+  - name: B
+    backend: "ollama:gpt-oss:20b"
+    temperature: 0.0
+    model_kwargs: {reasoning: high, num_ctx: 8192, num_predict: 4096}
+# steps taken per group of training steps ("all" or a number drawn with the seed)
+groups:
+  wrong_agree: all       # the cheap model is wrong and its five samples agree: confident errors
+  wrong_disagree: all
+  right_disagree: 40
+  right_agree: 40
+# the cheap model itself, timed on the first prompts of each suite at a sample index no run reads
+cheap_timing_calls: 20
+cheap_timing_sample_index: 1000
+gate:
+  sequential_calls: 20     # per tier and suite: one at a time, timed; the gate
+  max_seconds: 120         # for a call after a tier's first, which includes the model load
+  max_cut_share: 0.05      # of a tier's replies, cut at its output cap
+  min_replies_for_cut: 40  # the cut rule is read from this many replies on
+workers: 4
+out: results/tier_pilot

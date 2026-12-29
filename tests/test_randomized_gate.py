@@ -82,3 +82,50 @@ def test_the_knob_is_selected_along_the_grid_of_random_asking(mod: ModuleType) -
     # wrong whatever is done: not even checking every step passes
     lost = tree(mod, [[True, True, True]] * n, [[[True, True], [True, True]]] * n)
     assert mod.select(lost, grid, seed=0, alpha=0.1, delta=0.1) is None
+
+
+def _results() -> Path:
+    """The recorded suites: this checkout's, or those named by UCAGENT_RESULTS_DIR."""
+    import os
+
+    return Path(
+        os.environ.get("UCAGENT_RESULTS_DIR", Path(__file__).resolve().parents[1] / "results")
+    )
+
+
+def test_the_subset_selection_equals_the_recorded_one_on_full_splits(mod: ModuleType) -> None:
+    suite = _results() / "fx_musique_confirm2d_entropy"
+    if not (suite / "manifest.csv").exists():
+        pytest.skip("the recorded MuSiQue suite is not here")
+    calib = mod._run(suite, "none", "calib", None).index
+    test = mod._run(suite, "none", "test", None).index
+    for alpha in (0.2, 0.1, 0.05):
+        for policy in (mod.pb.GATE, mod.RANDOM):
+            ours = mod.select_subset(suite, policy, alpha, list(calib), list(test))
+            theirs = mod.pr.select(suite, policy, alpha)
+            assert (ours.feasible, ours.knob, ours.calib_errors) == (
+                theirs.feasible,
+                theirs.knob,
+                theirs.calib_errors,
+            )
+            if theirs.feasible:
+                assert ours.test_error == pytest.approx(theirs.test_error)
+                assert ours.test_cost == pytest.approx(theirs.test_cost)
+
+
+def test_finqa_needs_two_step_only_and_keeps_its_two_step_questions(mod: ModuleType) -> None:
+    import yaml
+
+    suite = _results() / "fx_finqa2_entropy"
+    if not (suite / "manifest.csv").exists() or not Path("data/finqa").exists():
+        pytest.skip("the recorded FinQA suite or its data is not here")
+    stored = mod.SuiteConfig.model_validate(yaml.safe_load((suite / "suite.yaml").read_text()))
+    task = mod.build_task(stored.base)
+    grid = mod.configured_knobs(suite, mod.RANDOM)
+    with pytest.raises(SystemExit, match="two are needed"):
+        mod.build_tree(suite, task, "calib", grid)
+    tree = mod.build_tree(suite, task, "calib", grid, two_step_only=True)
+    assert len(tree.ids) == 185
+    assert (
+        mod.reproduce(suite, tree, "calib", grid)[1] == 0
+    )  # every recorded run, question by question

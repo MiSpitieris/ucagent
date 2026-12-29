@@ -55,7 +55,8 @@ def normalized_entropy(proportions: Sequence[float], k: int) -> float:
     """Semantic entropy ``-sum p log p`` divided by ``log K`` (0 when ``K <= 1``)."""
     if k <= 1:
         return 0.0
-    h = -sum(p * math.log(p) for p in proportions if p > 0)
+    # fsum: before Python 3.12 the last digit of sum() depends on the order of the clusters
+    h = -math.fsum(p * math.log(p) for p in proportions if p > 0)
     return float(min(1.0, max(0.0, h / math.log(k))))
 
 

@@ -23,6 +23,15 @@ Stages, in order: the fit (train split, ``K'`` samples); the uncontrolled runs; 
 at knob 0 (every step checked, which sends the reviewer's answers to the next step); the
 gate at its most conservative knob; and, with ``--grid POLICY ...``, every knob of those
 policies. Misses are counted once across stages.
+
+A larger model (``llm.tier``, the ``ask_model`` action) is replaced the same way; its misses
+are also counted on their own. Its placeholder differs from every answer of the agent, so a
+cascade then asks the expert and a controller may commit the placeholder. For such policies
+the count is an estimate, not a bound: a placeholder sends a run down another path (the
+expert's gold answers, shared by many questions) than a real answer would (mostly the agent's
+own, whose later prompts the larger model has not answered). On the three-tier run of
+2026-12-01 the controller's first calibration knob made about 261 calls where the dry replay
+counted 158, while over the whole stage the count was 1,751 against 529 calls made.
 """
 
 from __future__ import annotations
@@ -51,6 +60,7 @@ from ucagent.experiments.suite import SuiteConfig, grid_values
 
 PLACEHOLDER = "Answer: 918273645.5\nConfidence: 0.5"
 MISSES: set[str] = set()
+MISSES_BY_MODEL: dict[str, set[str]] = {}
 COUNTS = {"requests": 0, "hits": 0}
 
 
@@ -86,6 +96,7 @@ class DryModel(BaseChatModel):
         )
         if row is None:
             MISSES.add(key)
+            MISSES_BY_MODEL.setdefault(self.model_name, set()).add(key)
             content = PLACEHOLDER
         else:
             COUNTS["hits"] += 1
@@ -119,6 +130,24 @@ def dry_llm(config: ExperimentConfig, task: Any) -> BaseChatModel:
 _REAL_BUILD_LLM = runner.build_llm
 
 
+def dry_tier_llm(config: ExperimentConfig, task: Any) -> BaseChatModel | None:
+    """Stands in for ``runner.build_tier_llm``: the larger model from the cache, if there is one."""
+    tier = config.llm.tier
+    if tier is None:
+        return None
+    if tier.backend == "mock":
+        return _REAL_BUILD_TIER_LLM(config, task)
+    return DryModel(
+        db=str(get_settings().cache_path),
+        model_name=tier.backend,
+        temperature=tier.temperature,
+        model_kwargs=dict(tier.model_kwargs),
+    )
+
+
+_REAL_BUILD_TIER_LLM = runner.build_tier_llm
+
+
 def counter(db: str) -> int:
     """The lifetime count of real calls, read from the cache."""
     row = _connection(db).execute("SELECT value FROM counters WHERE name = 'calls'").fetchone()
@@ -138,6 +167,7 @@ def main() -> None:
     before = counter(db)
     runner.build_llm = dry_llm  # type: ignore[assignment]
     api.build_llm = dry_llm  # type: ignore[assignment]
+    runner.build_tier_llm = dry_tier_llm  # type: ignore[assignment]
 
     seed = suite.seeds[0]
     base = suite.base.model_copy(update={"seed": seed}).with_updates(task={"seed": seed})
@@ -200,7 +230,12 @@ def main() -> None:
         ),
         "",
         f"Requests {COUNTS['requests']}, answered from the cache {COUNTS['hits']}, distinct "
-        f"requests not in the cache {len(MISSES)}.",
+        f"requests not in the cache {len(MISSES)}"
+        + (
+            " (" + ", ".join(f"{m}: {len(k)}" for m, k in sorted(MISSES_BY_MODEL.items())) + ")."
+            if MISSES_BY_MODEL
+            else "."
+        ),
         f"Call counter before and after the replay: {before} and {after}.",
     ]
     print("\n".join(out))

@@ -32,6 +32,7 @@ from typing import Any
 
 from langchain_core.language_models.chat_models import BaseChatModel
 
+from ucagent.core.control.base import max_reviews_of
 from ucagent.core.graph.build import Graph, build_graph
 from ucagent.core.graph.human import run_with_human
 from ucagent.core.graph.runtime import RunSettings, init_state, make_config
@@ -102,6 +103,41 @@ def build_llm(config: ExperimentConfig, task: Task) -> BaseChatModel:
     )
 
 
+def build_tier_llm(config: ExperimentConfig, task: Task) -> BaseChatModel | None:
+    """The larger model of the ``ask_model`` action (``llm.tier``), or None without one.
+
+    A real backend goes through the same response cache and the same call limit as the
+    agent's model, so both count against one lifetime counter. ``mock`` serves the tests: the
+    mock chain model with another seed, so its answers differ from the agent's.
+    """
+    tier = config.llm.tier
+    if tier is None:
+        return None
+    if tier.backend == "mock":
+        a, b = config.llm.difficulty_beta
+        seed = config.llm.mock_seed if config.llm.mock_seed is not None else config.seed
+        return MockChainLLM(
+            task=task,
+            seed=seed + 7919,
+            difficulty_beta=(a, b),
+            clean_factor=config.llm.clean_factor,
+            verbalized=config.llm.verbalized,
+            verbalized_sigma=config.llm.verbalized_sigma,
+        )
+    from ucagent.config import get_settings
+    from ucagent.core.llm.backend import get_chat_model
+
+    env = get_settings()
+    return get_chat_model(
+        tier.backend,
+        temperature=tier.temperature,
+        cache_path=env.cache_path,
+        max_calls=min(config.limits.max_llm_calls, env.max_llm_calls),
+        max_usd=env.max_usd,
+        model_kwargs=tier.model_kwargs,
+    )
+
+
 def build_tables(config: ExperimentConfig) -> Tables:
     """Tables from the artifact (if any) with the influence variant of ``risk.influence``.
 
@@ -133,6 +169,11 @@ def build_tables(config: ExperimentConfig) -> Tables:
             tables.influence = ones(n)
     else:
         raise ValueError(f"unknown influence {kind!r}")
+    if config.risk.fix_factor:
+        tables.fix_factor = {
+            (int(key.split(":")[0]), int(key.split(":")[1])): float(value)
+            for key, value in config.risk.fix_factor.items()
+        }
     return tables
 
 
@@ -158,7 +199,12 @@ class Worker:
             config=config,
             task=task,
             llm=llm,
-            graph=build_graph(task, llm),
+            graph=build_graph(
+                task,
+                llm,
+                tier_llm=build_tier_llm(config, task),
+                review_again=max_reviews_of(config.control.policy) > 1,
+            ),
             tables=build_tables(config),
             settings=settings,
             human=make_human(task, settings),
@@ -282,6 +328,7 @@ def trajectory_from_state(
         }
         if s.record_samples
         else {},
+        tier_answers=dict(final.get("tier_answers") or {}),
     )
 
 

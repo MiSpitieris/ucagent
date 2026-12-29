@@ -8,7 +8,7 @@ from typing import Any, Literal
 import yaml
 from pydantic import BaseModel, ConfigDict, Field, field_validator, model_validator
 
-from ucagent.core.graph.runtime import CostTable, RunSettings
+from ucagent.core.graph.runtime import CostTable, ReviewerRates, RunSettings, TierEffects
 
 
 class TaskConfig(BaseModel):
@@ -37,12 +37,25 @@ class TaskConfig(BaseModel):
         return value
 
 
+class TierLLMConfig(BaseModel):
+    """``llm.tier`` block: the larger model of the ``ask_model`` action, answering once.
+
+    ``backend`` is ``mock`` (tests) or a ``provider:model`` string; ``temperature`` and
+    ``model_kwargs`` are its own and enter its cache key as the agent's do.
+    """
+
+    backend: str
+    temperature: float = Field(0.0, ge=0.0)
+    model_kwargs: dict[str, Any] = Field(default_factory=dict)
+
+
 class LLMConfig(BaseModel):
     """``llm`` block. ``backend`` is ``mock`` or a ``provider:model`` string.
 
     ``K`` samples per step; a resample expands the batch to ``K_prime``, so
     ``K_prime >= K`` (equal means the resample and backtrack actions are never
-    feasible).
+    feasible). ``tier`` is an optional larger model (the ``ask_model`` action); it is left out
+    of dumps when unset, so that every stored configuration reads and dumps as before.
     """
 
     backend: str = "mock"
@@ -59,6 +72,7 @@ class LLMConfig(BaseModel):
         description="Extra keyword arguments for the provider class (ChatOllama: reasoning, "
         "num_ctx, num_predict); part of the cache key when non-empty.",
     )
+    tier: TierLLMConfig | None = Field(None, exclude_if=lambda v: v is None)
 
     @field_validator("difficulty_beta")
     @classmethod
@@ -105,6 +119,36 @@ class RiskConfig(BaseModel):
     propagation: Literal["weighted", "naive"] = "weighted"
     influence: str = "ones"
     influence_estimator: Literal["paired", "absolute"] = "paired"
+    # Fix factor ``F_(n,i)``: the expected drop in final error when a locally wrong step ``i`` of an
+    # ``n``-step task is corrected, measured by counterfactual check branches; where it is given it
+    # replaces ``w_i G_i`` in the value of a check or a resample (docs/MATH.md, section 4). Keys
+    # ``"n:i"``, quoted in YAML. Opt-in, and left out of dumps when unset, so that the default
+    # configuration and every stored one read and dump exactly as before.
+    fix_factor: dict[str, float] | None = Field(None, exclude_if=lambda v: v is None)
+    # The larger model's fix, repeat and break rates by group (``ask_model``; MATH.md, section
+    # 4), measured on training steps. Opt-in and left out of dumps when unset, as above.
+    tier_effects: TierEffects | None = Field(None, exclude_if=lambda v: v is None)
+    # What a controller believes about a fallible reviewer of single steps (miss and spoil
+    # rates; MATH.md, section 4): the error it expects to be left after a review, and the
+    # error it commits after the reviewer's action. Opt-in and left out of dumps when unset;
+    # without it a review is valued and committed at ``oracle.p_h``, as before.
+    reviewer: ReviewerRates | None = Field(None, exclude_if=lambda v: v is None)
+
+    @field_validator("fix_factor")
+    @classmethod
+    def _fix_factor_positions(cls, value: dict[str, float] | None) -> dict[str, float] | None:
+        if value is None:
+            return None
+        for key, factor in value.items():
+            parts = key.split(":")
+            if len(parts) != 2 or not all(p.isdigit() for p in parts):
+                raise ValueError(f"fix_factor keys are 'n:i', got {key!r}")
+            n, i = (int(p) for p in parts)
+            if not 1 <= i <= n:
+                raise ValueError(f"fix_factor key {key!r}: the step must lie in 1..n")
+            if not 0.0 <= float(factor) <= 1.0:
+                raise ValueError(f"fix_factor {key!r} = {factor}: a factor lies in [0, 1]")
+        return value
 
 
 class ControlConfig(BaseModel):
@@ -122,11 +166,28 @@ class ControlConfig(BaseModel):
 
 
 class OracleConfig(BaseModel):
-    """``oracle`` block; ``scope: global`` is refused outside tests."""
+    """``oracle`` block; ``scope: global`` is refused outside tests.
+
+    Two models of a simulated reviewer who errs, never both. ``p_h``: the reviewer returns a
+    wrong answer with that probability, whatever the agent answered. ``reviewer``: the
+    reviewer keeps a wrong answer with probability ``miss`` and replaces a right one with
+    probability ``spoil`` (``ReviewerRates``); its reply then says whether it accepted the
+    answer. ``reviewer`` is opt-in and left out of dumps when unset.
+    """
 
     scope: Literal["local", "global"] = "local"
     p_h: float = Field(0.0, ge=0.0, le=1.0)
     p_e: float = Field(0.0, ge=0.0, le=1.0)
+    reviewer: ReviewerRates | None = Field(None, exclude_if=lambda v: v is None)
+
+    @model_validator(mode="after")
+    def _one_reviewer_model(self) -> OracleConfig:
+        if self.reviewer is not None and (self.p_h > 0 or self.scope == "global"):
+            raise ValueError(
+                "oracle.reviewer replaces p_h and needs the local scope: "
+                "set p_h to 0 and scope to local"
+            )
+        return self
 
 
 class GridConfig(BaseModel):
@@ -212,6 +273,9 @@ class ExperimentConfig(BaseModel):
             spending=self.control.spending,
             alpha=self.control.alpha,
             seed=self.seed,
+            tier_effects=self.risk.tier_effects,
+            reviewer=self.oracle.reviewer,
+            reviewer_belief=self.risk.reviewer,
         )
 
     def with_updates(self, **sections: dict[str, Any]) -> ExperimentConfig:

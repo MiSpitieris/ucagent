@@ -98,8 +98,14 @@ class Task(Protocol):
 class HumanInterface(Protocol):
     """Where human answers come from: an oracle in experiments, a person in production."""
 
-    def check_step(self, payload: dict[str, Any]) -> str:
-        """Review one step (payload from ``ask_human``) and return the corrected answer."""
+    def check_step(self, payload: dict[str, Any]) -> str | dict[str, Any]:
+        """Review one step (payload from ``ask_human``) and return the corrected answer.
+
+        A reply may also be ``{"answer": ..., "accepted": ...}``: the answer, and whether the
+        reviewer accepted the step's answer as it was (the simulated fallible reviewer,
+        ``tasks.base.LocalOracle``). A plain string is read as accepted when it repeats the
+        committed answer.
+        """
         ...
 
     def take_over(self, payload: dict[str, Any]) -> str:
