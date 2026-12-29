@@ -57,10 +57,13 @@ prints the chance for a pipeline at half its target, which is the power of the t
 
 It writes the paper's table of operating points (``tab:operating``, ``--table-operating``):
 the calibrated gate, the value-of-intervention rule and random asking at ``BASELINE_TARGET``,
-as held-out error in per cent beside cost per question. It also compares the gate and random
-asking question by question at that target, joining the two selected test runs on the instance
-id: the two policies are selected on the same questions, so the difference between their error
-counts is the net of two disagreements, and the report gives both.
+as held-out error in per cent beside cost per question. ``--table-scores`` writes ``tab:scores``:
+for the two scores of ``SCORE_PAIR``, how well each ranks the step errors of the agent without
+control, and the cost and the held-out error of its gate at the same target. The script also
+compares the gate and random asking question by question at that target, joining the two
+selected test runs on the instance id: the two policies are selected on the same questions, so
+the difference between their error counts is the net of two disagreements, and the report gives
+both.
 
 Everything is read from the suites' manifests with the helpers of
 ``scripts/preprint_results.py``; nothing is typed in, and no model is called.
@@ -96,6 +99,7 @@ OPERATING = (
     ("random_ask", "Random review"),
 )  # the columns of the operating table
 PAIRED = (GATE, "random_ask")  # the pair compared question by question
+SCORE_PAIR = ("confagree", "entropy")  # the two scores whose gates tab:scores sets side by side
 
 
 @dataclass(frozen=True)
@@ -636,6 +640,40 @@ def operating_table(
     ]
 
 
+def step_auroc(suite_dir: Path) -> float:
+    """How well a suite's score ranks the step errors of the agent without control (test split)."""
+    grid = pr._grid(suite_dir)
+    row = grid[(grid["policy"] == "none") & (grid["split"] == "test")].iloc[0]
+    return float(row["auroc_u_local"])
+
+
+def scores_table(
+    results: Path, reported: Sequence[Benchmark] = BENCHMARKS, alpha: float = BASELINE_TARGET
+) -> list[str]:
+    """Two scores side by side: step-level AUROC, then the cost and error of their gates."""
+    rows: list[str] = []
+    for bench in reported:
+        dirs = [results / bench.pattern.format(suffix) for suffix in SCORE_PAIR]
+        gates = [controller_cell(d, GATE, alpha, every_step(d, "test")[2]) for d in dirs]
+        cells = [f"{step_auroc(d):.3f}" for d in dirs]
+        cells += [f"{g.cost:.2f}" if g.feasible else "--" for g in gates]
+        cells += [f"{g.error * 100:.1f}" if g.feasible else "--" for g in gates]
+        rows.append(f"{operating_label(bench.label)} & " + " & ".join(cells) + r" \\")
+    return [
+        "% written by scripts/preprint_benchmarks.py; do not edit by hand",
+        r"\begin{tabular}{@{}l rr rr rr@{}}",
+        r"\toprule",
+        r"&\multicolumn{2}{c}{Step-level AUROC}&\multicolumn{2}{c}{Cost per question}"
+        r"&\multicolumn{2}{c}{Observed error (\%)}\\",
+        r"\cmidrule(lr){2-3} \cmidrule(lr){4-5} \cmidrule(l){6-7}",
+        "Test set" + r" & Agreement & Entropy" * 3 + r"\\",
+        r"\midrule",
+        *rows,
+        r"\bottomrule",
+        r"\end{tabular}",
+    ]
+
+
 def final_labels(suite_dir: Path, policy: str, alpha: float) -> pd.Series:
     """The selected policy's final correctness on the test questions, by instance."""
     sel = pr.select(suite_dir, policy, alpha)
@@ -710,6 +748,12 @@ def main() -> None:
         default=None,
         help=f"write the operating points of {len(OPERATING)} controllers at "
         f"{BASELINE_TARGET:g} (tab:operating)",
+    )
+    parser.add_argument(
+        "--table-scores",
+        type=Path,
+        default=None,
+        help=f"write AUROC, cost and error of two scores at {BASELINE_TARGET:g} (tab:scores)",
     )
     parser.add_argument(
         "--table-baselines",
@@ -961,6 +1005,12 @@ def main() -> None:
             "\n".join(operating_table(args.results, reported)) + "\n", encoding="utf-8"
         )
         print(f"\nwrote {args.table_operating}")
+    if args.table_scores is not None:
+        args.table_scores.parent.mkdir(parents=True, exist_ok=True)
+        args.table_scores.write_text(
+            "\n".join(scores_table(args.results, reported)) + "\n", encoding="utf-8"
+        )
+        print(f"\nwrote {args.table_scores}")
     if args.table_baselines is not None:
         args.table_baselines.parent.mkdir(parents=True, exist_ok=True)
         args.table_baselines.write_text("\n".join(baseline_tex) + "\n", encoding="utf-8")

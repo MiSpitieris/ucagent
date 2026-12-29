@@ -21,7 +21,9 @@ the second moves the reported costs. For each benchmark it prints:
    median and the 5 % and 95 % points of the certified cost, how often nothing is certified,
    and how often a controller is cheaper than random asking (nothing certified counts as
    checking every step). Shares are printed as counts of the draws; the LaTeX table rounds
-   them to percentages and writes 0 or 100 only when the count is none or all.
+   them to percentages and writes 0 or 100 only when the count is none or all. On the same
+   draws the entropy gate is set against the confidence-weighted one: how often it costs at
+   least half as much again (``DEARER``), and how often less.
 4. **Shared questions on the test half.** The held-out error at the confidence-weighted gate's
    selection on the test questions that share a cluster key with a calibration question, and
    on the others.
@@ -54,6 +56,7 @@ from ucagent.tasks import make_task
 
 GATE = ("confidence-weighted agreement", "per_step_eps")
 RANDOM = ("random asking", "random_ask")
+ENTROPY = ("cluster entropy", "per_step_eps")
 ROWS = (
     ("confidence-weighted agreement", "confagree", "per_step_eps"),
     ("confidence-weighted agreement", "confagree", "marginal"),
@@ -91,6 +94,7 @@ def benchmarks(
 
 BENCHMARKS = benchmarks()
 TOLERANCE = 0.005  # two costs printed alike are the same point
+DEARER = 1.5  # the cost ratio at which one gate counts as much dearer than another
 
 
 def cluster_keys(task_name: str) -> Callable[[Any], list[Hashable]]:
@@ -263,6 +267,15 @@ def count(mask: np.ndarray) -> str:
     return f"{int(np.sum(mask))}/{len(mask)}"
 
 
+def against(name: str, costs: np.ndarray, other: str, than: np.ndarray) -> str:
+    """How often one gate costs much more than another on the same draws, and how often less."""
+    return (
+        f"The {name} gate against the {other} gate, draw by draw: at least {DEARER:g} times the "
+        f"cost in {count(costs >= DEARER * than - 1e-9)}, a lower cost in "
+        f"{count(than - costs > TOLERANCE)}."
+    )
+
+
 def percent(mask: np.ndarray) -> str:
     """A share of the draws as a LaTeX percentage that reads 0 or 100 only when it is exact."""
     hits, n = int(np.sum(mask)), len(mask)
@@ -409,8 +422,9 @@ def main() -> None:
                     f"| {r['same']:.2f} | {_q(r['boot'])} | {count(np.isnan(r['boot']))} "
                     f"| {cheaper} | {count(r['filled'] < every - TOLERANCE)} |"
                 )
-            out.append("")
             gate, rand = by_key[GATE], by_key[RANDOM]
+            entropy = by_key[ENTROPY]["filled"]
+            out += ["", against(ENTROPY[0], entropy, GATE[0], gate["filled"]), ""]
             if label in REPLACED:
                 continue  # a run that a corrected run has replaced: reported, not tabulated
             tex.append(

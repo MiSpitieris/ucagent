@@ -100,3 +100,11 @@ def test_development_overlap_counts_questions_that_share_a_key_with_an_earlier_r
     line = mod.development_overlap(keys, lambda i: [], [Path("a.yaml"), Path("b.yaml")])
     assert line.startswith("- Earlier runs (2 configurations): 2 of the 3 calibration questions")
     assert "1 of the 2 test questions" in line
+
+
+def test_two_gates_are_compared_draw_by_draw(mod: ModuleType) -> None:
+    entropy, agreement = np.array([2.1, 0.30, 0.9, 0.2]), np.array([0.7, 0.24, 0.6, 0.3])
+    # 2.1 is three times 0.7, 0.30 a quarter more than 0.24, 0.9 exactly half more, 0.2 is less
+    line = mod.against("entropy", entropy, "agreement", agreement)
+    assert line.startswith("The entropy gate against the agreement gate, draw by draw:")
+    assert "at least 1.5 times the cost in 2/4" in line and "a lower cost in 1/4" in line

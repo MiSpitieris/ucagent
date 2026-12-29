@@ -1,0 +1,2314 @@
+{
+ "rows": [
+  {
+   "bench": "MuSiQue",
+   "policy": "gate",
+   "score": "confagree",
+   "expert": null,
+   "target": 0.2,
+   "registered": {
+    "knob": 0.33333333433333334,
+    "calib_errors": 21,
+    "test_cost": 0.47,
+    "test_error": 11.5
+   },
+   "fine": {
+    "knob": 0.33333333433333334,
+    "calib_errors": 21,
+    "test_cost": 0.47,
+    "test_error": 11.5
+   },
+   "moves": false
+  },
+  {
+   "bench": "MuSiQue",
+   "policy": "gate",
+   "score": "confagree",
+   "expert": null,
+   "target": 0.1,
+   "registered": {
+    "knob": 0.17647058923529413,
+    "calib_errors": 14,
+    "test_cost": 0.655,
+    "test_error": 8.5
+   },
+   "fine": {
+    "knob": 0.17647058923529413,
+    "calib_errors": 14,
+    "test_cost": 0.655,
+    "test_error": 8.5
+   },
+   "moves": false
+  },
+  {
+   "bench": "MuSiQue",
+   "policy": "gate",
+   "score": "confagree",
+   "expert": null,
+   "target": 0.05,
+   "registered": {
+    "knob": 0.026362039664323374,
+    "calib_errors": 3,
+    "test_cost": 1.085,
+    "test_error": 3.0
+   },
+   "fine": {
+    "knob": 0.026362039664323374,
+    "calib_errors": 3,
+    "test_cost": 1.085,
+    "test_error": 3.0
+   },
+   "moves": false
+  },
+  {
+   "bench": "MuSiQue",
+   "policy": "gate",
+   "score": "verbalized",
+   "expert": null,
+   "target": 0.2,
+   "registered": {
+    "knob": 0.250000001,
+    "calib_errors": 26,
+    "test_cost": 0.42,
+    "test_error": 12.5
+   },
+   "fine": {
+    "knob": 0.250000001,
+    "calib_errors": 26,
+    "test_cost": 0.42,
+    "test_error": 12.5
+   },
+   "moves": false
+  },
+  {
+   "bench": "MuSiQue",
+   "policy": "gate",
+   "score": "verbalized",
+   "expert": null,
+   "target": 0.1,
+   "registered": {
+    "knob": 0.03103448375862069,
+    "calib_errors": 5,
+    "test_cost": 1.035,
+    "test_error": 4.0
+   },
+   "fine": {
+    "knob": 0.0811965821965812,
+    "calib_errors": 13,
+    "test_cost": 0.66,
+    "test_error": 7.5
+   },
+   "moves": true
+  },
+  {
+   "bench": "MuSiQue",
+   "policy": "gate",
+   "score": "verbalized",
+   "expert": null,
+   "target": 0.05,
+   "registered": {
+    "knob": 0.03103448375862069,
+    "calib_errors": 5,
+    "test_cost": 1.035,
+    "test_error": 4.0
+   },
+   "fine": {
+    "knob": 0.03103448375862069,
+    "calib_errors": 5,
+    "test_cost": 1.035,
+    "test_error": 4.0
+   },
+   "moves": false
+  },
+  {
+   "bench": "MuSiQue",
+   "policy": "gate",
+   "score": "entropy",
+   "expert": null,
+   "target": 0.2,
+   "registered": {
+    "knob": 0.06612411086775177,
+    "calib_errors": 20,
+    "test_cost": 0.505,
+    "test_error": 11.5
+   },
+   "fine": {
+    "knob": 0.06612411086775177,
+    "calib_errors": 20,
+    "test_cost": 0.505,
+    "test_error": 11.5
+   },
+   "moves": false
+  },
+  {
+   "bench": "MuSiQue",
+   "policy": "gate",
+   "score": "entropy",
+   "expert": null,
+   "target": 0.1,
+   "registered": {
+    "knob": -1e-06,
+    "calib_errors": 0,
+    "test_cost": 2.1,
+    "test_error": 0.0
+   },
+   "fine": {
+    "knob": -1e-06,
+    "calib_errors": 0,
+    "test_cost": 2.1,
+    "test_error": 0.0
+   },
+   "moves": false
+  },
+  {
+   "bench": "MuSiQue",
+   "policy": "gate",
+   "score": "entropy",
+   "expert": null,
+   "target": 0.05,
+   "registered": {
+    "knob": -1e-06,
+    "calib_errors": 0,
+    "test_cost": 2.1,
+    "test_error": 0.0
+   },
+   "fine": {
+    "knob": -1e-06,
+    "calib_errors": 0,
+    "test_cost": 2.1,
+    "test_error": 0.0
+   },
+   "moves": false
+  },
+  {
+   "bench": "MuSiQue",
+   "policy": "gate",
+   "score": "disagreement",
+   "expert": null,
+   "target": 0.2,
+   "registered": {
+    "knob": 0.4137931044482759,
+    "calib_errors": 32,
+    "test_cost": 0.26,
+    "test_error": 19.0
+   },
+   "fine": {
+    "knob": 0.4137931044482759,
+    "calib_errors": 32,
+    "test_cost": 0.26,
+    "test_error": 19.0
+   },
+   "moves": false
+  },
+  {
+   "bench": "MuSiQue",
+   "policy": "gate",
+   "score": "disagreement",
+   "expert": null,
+   "target": 0.1,
+   "registered": {
+    "knob": -1e-06,
+    "calib_errors": 0,
+    "test_cost": 2.1,
+    "test_error": 0.0
+   },
+   "fine": {
+    "knob": -1e-06,
+    "calib_errors": 0,
+    "test_cost": 2.1,
+    "test_error": 0.0
+   },
+   "moves": false
+  },
+  {
+   "bench": "MuSiQue",
+   "policy": "gate",
+   "score": "disagreement",
+   "expert": null,
+   "target": 0.05,
+   "registered": {
+    "knob": -1e-06,
+    "calib_errors": 0,
+    "test_cost": 2.1,
+    "test_error": 0.0
+   },
+   "fine": {
+    "knob": -1e-06,
+    "calib_errors": 0,
+    "test_cost": 2.1,
+    "test_error": 0.0
+   },
+   "moves": false
+  },
+  {
+   "bench": "MuSiQue",
+   "policy": "random review",
+   "score": null,
+   "expert": null,
+   "target": 0.2,
+   "registered": {
+    "knob": 0.7,
+    "calib_errors": 30,
+    "test_cost": 0.68,
+    "test_error": 19.5
+   },
+   "fine": {
+    "knob": 0.72,
+    "calib_errors": 31,
+    "test_cost": 0.63,
+    "test_error": 19.5
+   },
+   "moves": true
+  },
+  {
+   "bench": "MuSiQue",
+   "policy": "random review",
+   "score": null,
+   "expert": null,
+   "target": 0.1,
+   "registered": {
+    "knob": 0.3,
+    "calib_errors": 12,
+    "test_cost": 1.535,
+    "test_error": 7.0
+   },
+   "fine": {
+    "knob": 0.32,
+    "calib_errors": 14,
+    "test_cost": 1.495,
+    "test_error": 8.0
+   },
+   "moves": true
+  },
+  {
+   "bench": "MuSiQue",
+   "policy": "random review",
+   "score": null,
+   "expert": null,
+   "target": 0.05,
+   "registered": {
+    "knob": 0.1,
+    "calib_errors": 3,
+    "test_cost": 1.925,
+    "test_error": 1.5
+   },
+   "fine": {
+    "knob": 0.16,
+    "calib_errors": 4,
+    "test_cost": 1.83,
+    "test_error": 2.5
+   },
+   "moves": true
+  },
+  {
+   "bench": "MuSiQue",
+   "policy": "gate",
+   "score": "confagree",
+   "expert": "m20",
+   "target": 0.2,
+   "registered": {
+    "knob": 0.33333333433333334,
+    "calib_errors": 26,
+    "test_cost": 0.47,
+    "test_error": 12.5
+   },
+   "fine": {
+    "knob": 0.33333333433333334,
+    "calib_errors": 26,
+    "test_cost": 0.47,
+    "test_error": 12.5
+   },
+   "moves": false
+  },
+  {
+   "bench": "MuSiQue",
+   "policy": "gate",
+   "score": "confagree",
+   "expert": "m20",
+   "target": 0.1,
+   "registered": {
+    "knob": 0.026362039664323374,
+    "calib_errors": 10,
+    "test_cost": 1.09,
+    "test_error": 6.0
+   },
+   "fine": {
+    "knob": 0.026362039664323374,
+    "calib_errors": 10,
+    "test_cost": 1.09,
+    "test_error": 6.0
+   },
+   "moves": false
+  },
+  {
+   "bench": "MuSiQue",
+   "policy": "gate",
+   "score": "confagree",
+   "expert": "m20",
+   "target": 0.05,
+   "registered": null,
+   "fine": null,
+   "moves": false
+  },
+  {
+   "bench": "MuSiQue",
+   "policy": "gate",
+   "score": "confagree",
+   "expert": "m20s1",
+   "target": 0.2,
+   "registered": {
+    "knob": 0.33333333433333334,
+    "calib_errors": 30,
+    "test_cost": 0.47,
+    "test_error": 14.0
+   },
+   "fine": {
+    "knob": 0.33333333433333334,
+    "calib_errors": 30,
+    "test_cost": 0.47,
+    "test_error": 14.0
+   },
+   "moves": false
+  },
+  {
+   "bench": "MuSiQue",
+   "policy": "gate",
+   "score": "confagree",
+   "expert": "m20s1",
+   "target": 0.1,
+   "registered": {
+    "knob": -1e-06,
+    "calib_errors": 14,
+    "test_cost": 2.1,
+    "test_error": 4.0
+   },
+   "fine": {
+    "knob": -1e-06,
+    "calib_errors": 14,
+    "test_cost": 2.1,
+    "test_error": 4.0
+   },
+   "moves": false
+  },
+  {
+   "bench": "MuSiQue",
+   "policy": "gate",
+   "score": "confagree",
+   "expert": "m20s1",
+   "target": 0.05,
+   "registered": null,
+   "fine": null,
+   "moves": false
+  },
+  {
+   "bench": "MuSiQue",
+   "policy": "gate",
+   "score": "confagree",
+   "expert": "m20s2",
+   "target": 0.2,
+   "registered": {
+    "knob": 0.33333333433333334,
+    "calib_errors": 29,
+    "test_cost": 0.485,
+    "test_error": 15.5
+   },
+   "fine": {
+    "knob": 0.33333333433333334,
+    "calib_errors": 29,
+    "test_cost": 0.485,
+    "test_error": 15.5
+   },
+   "moves": false
+  },
+  {
+   "bench": "MuSiQue",
+   "policy": "gate",
+   "score": "confagree",
+   "expert": "m20s2",
+   "target": 0.1,
+   "registered": null,
+   "fine": null,
+   "moves": false
+  },
+  {
+   "bench": "MuSiQue",
+   "policy": "gate",
+   "score": "confagree",
+   "expert": "m20s2",
+   "target": 0.05,
+   "registered": null,
+   "fine": null,
+   "moves": false
+  },
+  {
+   "bench": "MuSiQue",
+   "policy": "gate",
+   "score": "confagree",
+   "expert": "m20s3",
+   "target": 0.2,
+   "registered": {
+    "knob": 0.33333333433333334,
+    "calib_errors": 27,
+    "test_cost": 0.485,
+    "test_error": 14.5
+   },
+   "fine": {
+    "knob": 0.33333333433333334,
+    "calib_errors": 27,
+    "test_cost": 0.485,
+    "test_error": 14.5
+   },
+   "moves": false
+  },
+  {
+   "bench": "MuSiQue",
+   "policy": "gate",
+   "score": "confagree",
+   "expert": "m20s3",
+   "target": 0.1,
+   "registered": {
+    "knob": 0.026362039664323374,
+    "calib_errors": 10,
+    "test_cost": 1.105,
+    "test_error": 8.5
+   },
+   "fine": {
+    "knob": 0.026362039664323374,
+    "calib_errors": 10,
+    "test_cost": 1.105,
+    "test_error": 8.5
+   },
+   "moves": false
+  },
+  {
+   "bench": "MuSiQue",
+   "policy": "gate",
+   "score": "confagree",
+   "expert": "m20s3",
+   "target": 0.05,
+   "registered": null,
+   "fine": null,
+   "moves": false
+  },
+  {
+   "bench": "MuSiQue",
+   "policy": "gate",
+   "score": "confagree",
+   "expert": "m20s4",
+   "target": 0.2,
+   "registered": {
+    "knob": 0.33333333433333334,
+    "calib_errors": 25,
+    "test_cost": 0.475,
+    "test_error": 13.0
+   },
+   "fine": {
+    "knob": 0.33333333433333334,
+    "calib_errors": 25,
+    "test_cost": 0.475,
+    "test_error": 13.0
+   },
+   "moves": false
+  },
+  {
+   "bench": "MuSiQue",
+   "policy": "gate",
+   "score": "confagree",
+   "expert": "m20s4",
+   "target": 0.1,
+   "registered": {
+    "knob": 0.026362039664323374,
+    "calib_errors": 12,
+    "test_cost": 1.1,
+    "test_error": 7.5
+   },
+   "fine": {
+    "knob": 0.026362039664323374,
+    "calib_errors": 12,
+    "test_cost": 1.1,
+    "test_error": 7.5
+   },
+   "moves": false
+  },
+  {
+   "bench": "MuSiQue",
+   "policy": "gate",
+   "score": "confagree",
+   "expert": "m20s4",
+   "target": 0.05,
+   "registered": null,
+   "fine": null,
+   "moves": false
+  },
+  {
+   "bench": "2Wiki, split 1",
+   "policy": "gate",
+   "score": "confagree",
+   "expert": null,
+   "target": 0.2,
+   "registered": {
+    "knob": 0.4285714295714286,
+    "calib_errors": 14,
+    "test_cost": 0.24,
+    "test_error": 5.5
+   },
+   "fine": {
+    "knob": 0.8181818191818181,
+    "calib_errors": 25,
+    "test_cost": 0.185,
+    "test_error": 10.0
+   },
+   "moves": true
+  },
+  {
+   "bench": "2Wiki, split 1",
+   "policy": "gate",
+   "score": "confagree",
+   "expert": null,
+   "target": 0.1,
+   "registered": {
+    "knob": 0.4285714295714286,
+    "calib_errors": 14,
+    "test_cost": 0.24,
+    "test_error": 5.5
+   },
+   "fine": {
+    "knob": 0.4285714295714286,
+    "calib_errors": 14,
+    "test_cost": 0.24,
+    "test_error": 5.5
+   },
+   "moves": false
+  },
+  {
+   "bench": "2Wiki, split 1",
+   "policy": "gate",
+   "score": "confagree",
+   "expert": null,
+   "target": 0.05,
+   "registered": {
+    "knob": 0.013100437681222706,
+    "calib_errors": 5,
+    "test_cost": 0.555,
+    "test_error": 0.5
+   },
+   "fine": {
+    "knob": 0.013100437681222706,
+    "calib_errors": 5,
+    "test_cost": 0.555,
+    "test_error": 0.5
+   },
+   "moves": false
+  },
+  {
+   "bench": "2Wiki, split 1",
+   "policy": "gate",
+   "score": "verbalized",
+   "expert": null,
+   "target": 0.2,
+   "registered": {
+    "knob": 0.600000001,
+    "calib_errors": 24,
+    "test_cost": 0.18,
+    "test_error": 10.5
+   },
+   "fine": {
+    "knob": 0.600000001,
+    "calib_errors": 24,
+    "test_cost": 0.18,
+    "test_error": 10.5
+   },
+   "moves": false
+  },
+  {
+   "bench": "2Wiki, split 1",
+   "policy": "gate",
+   "score": "verbalized",
+   "expert": null,
+   "target": 0.1,
+   "registered": {
+    "knob": 0.218750001,
+    "calib_errors": 11,
+    "test_cost": 0.32,
+    "test_error": 3.5
+   },
+   "fine": {
+    "knob": 0.218750001,
+    "calib_errors": 11,
+    "test_cost": 0.32,
+    "test_error": 3.5
+   },
+   "moves": false
+  },
+  {
+   "bench": "2Wiki, split 1",
+   "policy": "gate",
+   "score": "verbalized",
+   "expert": null,
+   "target": 0.05,
+   "registered": {
+    "knob": 0.013043479260869564,
+    "calib_errors": 5,
+    "test_cost": 0.555,
+    "test_error": 0.5
+   },
+   "fine": {
+    "knob": 0.013043479260869564,
+    "calib_errors": 5,
+    "test_cost": 0.555,
+    "test_error": 0.5
+   },
+   "moves": false
+  },
+  {
+   "bench": "2Wiki, split 1",
+   "policy": "gate",
+   "score": "entropy",
+   "expert": null,
+   "target": 0.2,
+   "registered": {
+    "knob": 0.5333333343333333,
+    "calib_errors": 20,
+    "test_cost": 0.27,
+    "test_error": 6.0
+   },
+   "fine": {
+    "knob": 0.5333333343333333,
+    "calib_errors": 20,
+    "test_cost": 0.27,
+    "test_error": 6.0
+   },
+   "moves": false
+  },
+  {
+   "bench": "2Wiki, split 1",
+   "policy": "gate",
+   "score": "entropy",
+   "expert": null,
+   "target": 0.1,
+   "registered": {
+    "knob": 0.025092937802973978,
+    "calib_errors": 11,
+    "test_cost": 0.3,
+    "test_error": 4.0
+   },
+   "fine": {
+    "knob": 0.025092937802973978,
+    "calib_errors": 11,
+    "test_cost": 0.3,
+    "test_error": 4.0
+   },
+   "moves": false
+  },
+  {
+   "bench": "2Wiki, split 1",
+   "policy": "gate",
+   "score": "entropy",
+   "expert": null,
+   "target": 0.05,
+   "registered": {
+    "knob": -1e-06,
+    "calib_errors": 0,
+    "test_cost": 2.1,
+    "test_error": 0.0
+   },
+   "fine": {
+    "knob": -1e-06,
+    "calib_errors": 0,
+    "test_cost": 2.1,
+    "test_error": 0.0
+   },
+   "moves": false
+  },
+  {
+   "bench": "2Wiki, split 1",
+   "policy": "gate",
+   "score": "disagreement",
+   "expert": null,
+   "target": 0.2,
+   "registered": {
+    "knob": 0.39024390343902443,
+    "calib_errors": 17,
+    "test_cost": 0.28,
+    "test_error": 4.5
+   },
+   "fine": {
+    "knob": 0.39024390343902443,
+    "calib_errors": 17,
+    "test_cost": 0.28,
+    "test_error": 4.5
+   },
+   "moves": false
+  },
+  {
+   "bench": "2Wiki, split 1",
+   "policy": "gate",
+   "score": "disagreement",
+   "expert": null,
+   "target": 0.1,
+   "registered": {
+    "knob": 0.025092937802973978,
+    "calib_errors": 11,
+    "test_cost": 0.3,
+    "test_error": 4.0
+   },
+   "fine": {
+    "knob": 0.025092937802973978,
+    "calib_errors": 11,
+    "test_cost": 0.3,
+    "test_error": 4.0
+   },
+   "moves": false
+  },
+  {
+   "bench": "2Wiki, split 1",
+   "policy": "gate",
+   "score": "disagreement",
+   "expert": null,
+   "target": 0.05,
+   "registered": {
+    "knob": -1e-06,
+    "calib_errors": 0,
+    "test_cost": 2.1,
+    "test_error": 0.0
+   },
+   "fine": {
+    "knob": -1e-06,
+    "calib_errors": 0,
+    "test_cost": 2.1,
+    "test_error": 0.0
+   },
+   "moves": false
+  },
+  {
+   "bench": "2Wiki, split 1",
+   "policy": "random review",
+   "score": null,
+   "expert": null,
+   "target": 0.2,
+   "registered": {
+    "knob": 0.7,
+    "calib_errors": 32,
+    "test_cost": 0.745,
+    "test_error": 13.5
+   },
+   "fine": {
+    "knob": 0.76,
+    "calib_errors": 32,
+    "test_cost": 0.65,
+    "test_error": 13.5
+   },
+   "moves": true
+  },
+  {
+   "bench": "2Wiki, split 1",
+   "policy": "random review",
+   "score": null,
+   "expert": null,
+   "target": 0.1,
+   "registered": {
+    "knob": 0.3,
+    "calib_errors": 13,
+    "test_cost": 1.51,
+    "test_error": 5.5
+   },
+   "fine": {
+    "knob": 0.36,
+    "calib_errors": 14,
+    "test_cost": 1.42,
+    "test_error": 6.5
+   },
+   "moves": true
+  },
+  {
+   "bench": "2Wiki, split 1",
+   "policy": "random review",
+   "score": null,
+   "expert": null,
+   "target": 0.05,
+   "registered": {
+    "knob": 0.1,
+    "calib_errors": 3,
+    "test_cost": 1.935,
+    "test_error": 1.0
+   },
+   "fine": {
+    "knob": 0.16,
+    "calib_errors": 5,
+    "test_cost": 1.865,
+    "test_error": 2.0
+   },
+   "moves": true
+  },
+  {
+   "bench": "2Wiki, split 1",
+   "policy": "gate",
+   "score": "confagree",
+   "expert": "m20",
+   "target": 0.2,
+   "registered": {
+    "knob": 0.4285714295714286,
+    "calib_errors": 17,
+    "test_cost": 0.24,
+    "test_error": 6.5
+   },
+   "fine": {
+    "knob": 0.8181818191818181,
+    "calib_errors": 27,
+    "test_cost": 0.185,
+    "test_error": 11.0
+   },
+   "moves": true
+  },
+  {
+   "bench": "2Wiki, split 1",
+   "policy": "gate",
+   "score": "confagree",
+   "expert": "m20",
+   "target": 0.1,
+   "registered": {
+    "knob": 0.18564102664102594,
+    "calib_errors": 13,
+    "test_cost": 0.32,
+    "test_error": 4.5
+   },
+   "fine": {
+    "knob": 0.18564102664102594,
+    "calib_errors": 13,
+    "test_cost": 0.32,
+    "test_error": 4.5
+   },
+   "moves": false
+  },
+  {
+   "bench": "2Wiki, split 1",
+   "policy": "gate",
+   "score": "confagree",
+   "expert": "m20",
+   "target": 0.05,
+   "registered": {
+    "knob": -1e-06,
+    "calib_errors": 4,
+    "test_cost": 2.1,
+    "test_error": 2.0
+   },
+   "fine": {
+    "knob": -1e-06,
+    "calib_errors": 4,
+    "test_cost": 2.1,
+    "test_error": 2.0
+   },
+   "moves": false
+  },
+  {
+   "bench": "2Wiki, split 1",
+   "policy": "gate",
+   "score": "confagree",
+   "expert": "m20s1",
+   "target": 0.2,
+   "registered": {
+    "knob": 0.4285714295714286,
+    "calib_errors": 19,
+    "test_cost": 0.24,
+    "test_error": 6.5
+   },
+   "fine": {
+    "knob": 0.8181818191818181,
+    "calib_errors": 26,
+    "test_cost": 0.185,
+    "test_error": 10.5
+   },
+   "moves": true
+  },
+  {
+   "bench": "2Wiki, split 1",
+   "policy": "gate",
+   "score": "confagree",
+   "expert": "m20s1",
+   "target": 0.1,
+   "registered": {
+    "knob": 0.013100437681222706,
+    "calib_errors": 12,
+    "test_cost": 0.555,
+    "test_error": 1.5
+   },
+   "fine": {
+    "knob": 0.013100437681222706,
+    "calib_errors": 12,
+    "test_cost": 0.555,
+    "test_error": 1.5
+   },
+   "moves": false
+  },
+  {
+   "bench": "2Wiki, split 1",
+   "policy": "gate",
+   "score": "confagree",
+   "expert": "m20s1",
+   "target": 0.05,
+   "registered": null,
+   "fine": null,
+   "moves": false
+  },
+  {
+   "bench": "2Wiki, split 1",
+   "policy": "gate",
+   "score": "confagree",
+   "expert": "m20s2",
+   "target": 0.2,
+   "registered": {
+    "knob": 0.4285714295714286,
+    "calib_errors": 22,
+    "test_cost": 0.24,
+    "test_error": 6.5
+   },
+   "fine": {
+    "knob": 0.8181818191818181,
+    "calib_errors": 29,
+    "test_cost": 0.185,
+    "test_error": 10.5
+   },
+   "moves": true
+  },
+  {
+   "bench": "2Wiki, split 1",
+   "policy": "gate",
+   "score": "confagree",
+   "expert": "m20s2",
+   "target": 0.1,
+   "registered": {
+    "knob": -1e-06,
+    "calib_errors": 11,
+    "test_cost": 2.1,
+    "test_error": 1.5
+   },
+   "fine": {
+    "knob": -1e-06,
+    "calib_errors": 11,
+    "test_cost": 2.1,
+    "test_error": 1.5
+   },
+   "moves": false
+  },
+  {
+   "bench": "2Wiki, split 1",
+   "policy": "gate",
+   "score": "confagree",
+   "expert": "m20s2",
+   "target": 0.05,
+   "registered": null,
+   "fine": null,
+   "moves": false
+  },
+  {
+   "bench": "2Wiki, split 1",
+   "policy": "gate",
+   "score": "confagree",
+   "expert": "m20s3",
+   "target": 0.2,
+   "registered": {
+    "knob": 0.4285714295714286,
+    "calib_errors": 21,
+    "test_cost": 0.24,
+    "test_error": 7.5
+   },
+   "fine": {
+    "knob": 0.8181818191818181,
+    "calib_errors": 28,
+    "test_cost": 0.185,
+    "test_error": 11.0
+   },
+   "moves": true
+  },
+  {
+   "bench": "2Wiki, split 1",
+   "policy": "gate",
+   "score": "confagree",
+   "expert": "m20s3",
+   "target": 0.1,
+   "registered": {
+    "knob": 0.013100437681222706,
+    "calib_errors": 14,
+    "test_cost": 0.555,
+    "test_error": 2.0
+   },
+   "fine": {
+    "knob": 0.013100437681222706,
+    "calib_errors": 14,
+    "test_cost": 0.555,
+    "test_error": 2.0
+   },
+   "moves": false
+  },
+  {
+   "bench": "2Wiki, split 1",
+   "policy": "gate",
+   "score": "confagree",
+   "expert": "m20s3",
+   "target": 0.05,
+   "registered": null,
+   "fine": null,
+   "moves": false
+  },
+  {
+   "bench": "2Wiki, split 1",
+   "policy": "gate",
+   "score": "confagree",
+   "expert": "m20s4",
+   "target": 0.2,
+   "registered": {
+    "knob": 0.4285714295714286,
+    "calib_errors": 18,
+    "test_cost": 0.24,
+    "test_error": 7.0
+   },
+   "fine": {
+    "knob": 0.8181818191818181,
+    "calib_errors": 26,
+    "test_cost": 0.185,
+    "test_error": 11.0
+   },
+   "moves": true
+  },
+  {
+   "bench": "2Wiki, split 1",
+   "policy": "gate",
+   "score": "confagree",
+   "expert": "m20s4",
+   "target": 0.1,
+   "registered": {
+    "knob": 0.1111111121111111,
+    "calib_errors": 14,
+    "test_cost": 0.39,
+    "test_error": 2.5
+   },
+   "fine": {
+    "knob": 0.1111111121111111,
+    "calib_errors": 14,
+    "test_cost": 0.39,
+    "test_error": 2.5
+   },
+   "moves": false
+  },
+  {
+   "bench": "2Wiki, split 1",
+   "policy": "gate",
+   "score": "confagree",
+   "expert": "m20s4",
+   "target": 0.05,
+   "registered": null,
+   "fine": null,
+   "moves": false
+  },
+  {
+   "bench": "2Wiki, split 2",
+   "policy": "gate",
+   "score": "confagree",
+   "expert": null,
+   "target": 0.2,
+   "registered": {
+    "knob": 0.4285714295714286,
+    "calib_errors": 19,
+    "test_cost": 0.23,
+    "test_error": 8.0
+   },
+   "fine": {
+    "knob": 0.8181818191818181,
+    "calib_errors": 28,
+    "test_cost": 0.17,
+    "test_error": 11.5
+   },
+   "moves": true
+  },
+  {
+   "bench": "2Wiki, split 2",
+   "policy": "gate",
+   "score": "confagree",
+   "expert": null,
+   "target": 0.1,
+   "registered": {
+    "knob": 0.3746729471015172,
+    "calib_errors": 9,
+    "test_cost": 0.325,
+    "test_error": 4.5
+   },
+   "fine": {
+    "knob": 0.3746729471015172,
+    "calib_errors": 9,
+    "test_cost": 0.325,
+    "test_error": 4.5
+   },
+   "moves": false
+  },
+  {
+   "bench": "2Wiki, split 2",
+   "policy": "gate",
+   "score": "confagree",
+   "expert": null,
+   "target": 0.05,
+   "registered": {
+    "knob": 0.1111111121111111,
+    "calib_errors": 5,
+    "test_cost": 0.43,
+    "test_error": 2.0
+   },
+   "fine": {
+    "knob": 0.1111111121111111,
+    "calib_errors": 5,
+    "test_cost": 0.43,
+    "test_error": 2.0
+   },
+   "moves": false
+  },
+  {
+   "bench": "2Wiki, split 2",
+   "policy": "gate",
+   "score": "verbalized",
+   "expert": null,
+   "target": 0.2,
+   "registered": {
+    "knob": 0.600000001,
+    "calib_errors": 29,
+    "test_cost": 0.19,
+    "test_error": 10.5
+   },
+   "fine": {
+    "knob": 0.800000001,
+    "calib_errors": 30,
+    "test_cost": 0.19,
+    "test_error": 10.5
+   },
+   "moves": true
+  },
+  {
+   "bench": "2Wiki, split 2",
+   "policy": "gate",
+   "score": "verbalized",
+   "expert": null,
+   "target": 0.1,
+   "registered": {
+    "knob": 0.375000001,
+    "calib_errors": 14,
+    "test_cost": 0.27,
+    "test_error": 7.0
+   },
+   "fine": {
+    "knob": 0.375000001,
+    "calib_errors": 14,
+    "test_cost": 0.27,
+    "test_error": 7.0
+   },
+   "moves": false
+  },
+  {
+   "bench": "2Wiki, split 2",
+   "policy": "gate",
+   "score": "verbalized",
+   "expert": null,
+   "target": 0.05,
+   "registered": {
+    "knob": 0.03571428671428571,
+    "calib_errors": 5,
+    "test_cost": 0.435,
+    "test_error": 2.0
+   },
+   "fine": {
+    "knob": 0.03571428671428571,
+    "calib_errors": 5,
+    "test_cost": 0.435,
+    "test_error": 2.0
+   },
+   "moves": false
+  },
+  {
+   "bench": "2Wiki, split 2",
+   "policy": "gate",
+   "score": "entropy",
+   "expert": null,
+   "target": 0.2,
+   "registered": {
+    "knob": 0.5333333343333333,
+    "calib_errors": 18,
+    "test_cost": 0.255,
+    "test_error": 7.0
+   },
+   "fine": {
+    "knob": 0.6578947378421053,
+    "calib_errors": 26,
+    "test_cost": 0.155,
+    "test_error": 13.5
+   },
+   "moves": true
+  },
+  {
+   "bench": "2Wiki, split 2",
+   "policy": "gate",
+   "score": "entropy",
+   "expert": null,
+   "target": 0.1,
+   "registered": {
+    "knob": 0.39024390343902443,
+    "calib_errors": 11,
+    "test_cost": 0.275,
+    "test_error": 6.5
+   },
+   "fine": {
+    "knob": 0.39024390343902443,
+    "calib_errors": 11,
+    "test_cost": 0.275,
+    "test_error": 6.5
+   },
+   "moves": false
+  },
+  {
+   "bench": "2Wiki, split 2",
+   "policy": "gate",
+   "score": "entropy",
+   "expert": null,
+   "target": 0.05,
+   "registered": {
+    "knob": -1e-06,
+    "calib_errors": 0,
+    "test_cost": 2.1,
+    "test_error": 0.0
+   },
+   "fine": {
+    "knob": -1e-06,
+    "calib_errors": 0,
+    "test_cost": 2.1,
+    "test_error": 0.0
+   },
+   "moves": false
+  },
+  {
+   "bench": "2Wiki, split 2",
+   "policy": "gate",
+   "score": "disagreement",
+   "expert": null,
+   "target": 0.2,
+   "registered": {
+    "knob": 0.39024390343902443,
+    "calib_errors": 11,
+    "test_cost": 0.275,
+    "test_error": 6.5
+   },
+   "fine": {
+    "knob": 0.39024390343902443,
+    "calib_errors": 11,
+    "test_cost": 0.275,
+    "test_error": 6.5
+   },
+   "moves": false
+  },
+  {
+   "bench": "2Wiki, split 2",
+   "policy": "gate",
+   "score": "disagreement",
+   "expert": null,
+   "target": 0.1,
+   "registered": {
+    "knob": 0.39024390343902443,
+    "calib_errors": 11,
+    "test_cost": 0.275,
+    "test_error": 6.5
+   },
+   "fine": {
+    "knob": 0.39024390343902443,
+    "calib_errors": 11,
+    "test_cost": 0.275,
+    "test_error": 6.5
+   },
+   "moves": false
+  },
+  {
+   "bench": "2Wiki, split 2",
+   "policy": "gate",
+   "score": "disagreement",
+   "expert": null,
+   "target": 0.05,
+   "registered": {
+    "knob": -1e-06,
+    "calib_errors": 0,
+    "test_cost": 2.1,
+    "test_error": 0.0
+   },
+   "fine": {
+    "knob": -1e-06,
+    "calib_errors": 0,
+    "test_cost": 2.1,
+    "test_error": 0.0
+   },
+   "moves": false
+  },
+  {
+   "bench": "2Wiki, split 2",
+   "policy": "random review",
+   "score": null,
+   "expert": null,
+   "target": 0.2,
+   "registered": {
+    "knob": 0.9,
+    "calib_errors": 30,
+    "test_cost": 0.305,
+    "test_error": 16.0
+   },
+   "fine": {
+    "knob": 0.92,
+    "calib_errors": 31,
+    "test_cost": 0.265,
+    "test_error": 16.5
+   },
+   "moves": true
+  },
+  {
+   "bench": "2Wiki, split 2",
+   "policy": "random review",
+   "score": null,
+   "expert": null,
+   "target": 0.1,
+   "registered": {
+    "knob": 0.5,
+    "calib_errors": 14,
+    "test_cost": 1.14,
+    "test_error": 8.0
+   },
+   "fine": {
+    "knob": 0.5,
+    "calib_errors": 14,
+    "test_cost": 1.14,
+    "test_error": 8.0
+   },
+   "moves": false
+  },
+  {
+   "bench": "2Wiki, split 2",
+   "policy": "random review",
+   "score": null,
+   "expert": null,
+   "target": 0.05,
+   "registered": {
+    "knob": 0.3,
+    "calib_errors": 5,
+    "test_cost": 1.515,
+    "test_error": 4.5
+   },
+   "fine": {
+    "knob": 0.3,
+    "calib_errors": 5,
+    "test_cost": 1.515,
+    "test_error": 4.5
+   },
+   "moves": false
+  },
+  {
+   "bench": "2Wiki, split 2",
+   "policy": "gate",
+   "score": "confagree",
+   "expert": "m20",
+   "target": 0.2,
+   "registered": {
+    "knob": 0.4285714295714286,
+    "calib_errors": 25,
+    "test_cost": 0.23,
+    "test_error": 8.5
+   },
+   "fine": {
+    "knob": 0.8181818191818181,
+    "calib_errors": 31,
+    "test_cost": 0.17,
+    "test_error": 12.0
+   },
+   "moves": true
+  },
+  {
+   "bench": "2Wiki, split 2",
+   "policy": "gate",
+   "score": "confagree",
+   "expert": "m20",
+   "target": 0.1,
+   "registered": {
+    "knob": 0.1111111121111111,
+    "calib_errors": 14,
+    "test_cost": 0.43,
+    "test_error": 3.0
+   },
+   "fine": {
+    "knob": 0.1111111121111111,
+    "calib_errors": 14,
+    "test_cost": 0.43,
+    "test_error": 3.0
+   },
+   "moves": false
+  },
+  {
+   "bench": "2Wiki, split 2",
+   "policy": "gate",
+   "score": "confagree",
+   "expert": "m20",
+   "target": 0.05,
+   "registered": null,
+   "fine": null,
+   "moves": false
+  },
+  {
+   "bench": "2Wiki, split 2",
+   "policy": "gate",
+   "score": "confagree",
+   "expert": "m20s1",
+   "target": 0.2,
+   "registered": {
+    "knob": 0.4285714295714286,
+    "calib_errors": 20,
+    "test_cost": 0.23,
+    "test_error": 10.0
+   },
+   "fine": {
+    "knob": 0.8181818191818181,
+    "calib_errors": 29,
+    "test_cost": 0.17,
+    "test_error": 12.0
+   },
+   "moves": true
+  },
+  {
+   "bench": "2Wiki, split 2",
+   "policy": "gate",
+   "score": "confagree",
+   "expert": "m20s1",
+   "target": 0.1,
+   "registered": {
+    "knob": 0.3746729471015172,
+    "calib_errors": 14,
+    "test_cost": 0.33,
+    "test_error": 7.5
+   },
+   "fine": {
+    "knob": 0.3746729471015172,
+    "calib_errors": 14,
+    "test_cost": 0.33,
+    "test_error": 7.5
+   },
+   "moves": false
+  },
+  {
+   "bench": "2Wiki, split 2",
+   "policy": "gate",
+   "score": "confagree",
+   "expert": "m20s1",
+   "target": 0.05,
+   "registered": null,
+   "fine": null,
+   "moves": false
+  },
+  {
+   "bench": "2Wiki, split 2",
+   "policy": "gate",
+   "score": "confagree",
+   "expert": "m20s2",
+   "target": 0.2,
+   "registered": {
+    "knob": 0.4285714295714286,
+    "calib_errors": 22,
+    "test_cost": 0.23,
+    "test_error": 10.0
+   },
+   "fine": {
+    "knob": 0.8181818191818181,
+    "calib_errors": 28,
+    "test_cost": 0.17,
+    "test_error": 13.0
+   },
+   "moves": true
+  },
+  {
+   "bench": "2Wiki, split 2",
+   "policy": "gate",
+   "score": "confagree",
+   "expert": "m20s2",
+   "target": 0.1,
+   "registered": {
+    "knob": 0.3746729471015172,
+    "calib_errors": 12,
+    "test_cost": 0.325,
+    "test_error": 7.0
+   },
+   "fine": {
+    "knob": 0.3746729471015172,
+    "calib_errors": 12,
+    "test_cost": 0.325,
+    "test_error": 7.0
+   },
+   "moves": false
+  },
+  {
+   "bench": "2Wiki, split 2",
+   "policy": "gate",
+   "score": "confagree",
+   "expert": "m20s2",
+   "target": 0.05,
+   "registered": {
+    "knob": -1e-06,
+    "calib_errors": 3,
+    "test_cost": 2.1,
+    "test_error": 3.0
+   },
+   "fine": {
+    "knob": -1e-06,
+    "calib_errors": 3,
+    "test_cost": 2.1,
+    "test_error": 3.0
+   },
+   "moves": false
+  },
+  {
+   "bench": "2Wiki, split 2",
+   "policy": "gate",
+   "score": "confagree",
+   "expert": "m20s3",
+   "target": 0.2,
+   "registered": {
+    "knob": 0.4285714295714286,
+    "calib_errors": 22,
+    "test_cost": 0.23,
+    "test_error": 10.5
+   },
+   "fine": {
+    "knob": 0.8181818191818181,
+    "calib_errors": 29,
+    "test_cost": 0.17,
+    "test_error": 13.0
+   },
+   "moves": true
+  },
+  {
+   "bench": "2Wiki, split 2",
+   "policy": "gate",
+   "score": "confagree",
+   "expert": "m20s3",
+   "target": 0.1,
+   "registered": {
+    "knob": 0.3746729471015172,
+    "calib_errors": 13,
+    "test_cost": 0.325,
+    "test_error": 7.5
+   },
+   "fine": {
+    "knob": 0.3746729471015172,
+    "calib_errors": 13,
+    "test_cost": 0.325,
+    "test_error": 7.5
+   },
+   "moves": false
+  },
+  {
+   "bench": "2Wiki, split 2",
+   "policy": "gate",
+   "score": "confagree",
+   "expert": "m20s3",
+   "target": 0.05,
+   "registered": {
+    "knob": -1e-06,
+    "calib_errors": 4,
+    "test_cost": 2.1,
+    "test_error": 4.5
+   },
+   "fine": {
+    "knob": -1e-06,
+    "calib_errors": 4,
+    "test_cost": 2.1,
+    "test_error": 4.5
+   },
+   "moves": false
+  },
+  {
+   "bench": "2Wiki, split 2",
+   "policy": "gate",
+   "score": "confagree",
+   "expert": "m20s4",
+   "target": 0.2,
+   "registered": {
+    "knob": 0.4285714295714286,
+    "calib_errors": 19,
+    "test_cost": 0.23,
+    "test_error": 9.0
+   },
+   "fine": {
+    "knob": 0.8181818191818181,
+    "calib_errors": 28,
+    "test_cost": 0.17,
+    "test_error": 12.0
+   },
+   "moves": true
+  },
+  {
+   "bench": "2Wiki, split 2",
+   "policy": "gate",
+   "score": "confagree",
+   "expert": "m20s4",
+   "target": 0.1,
+   "registered": {
+    "knob": 0.3746729471015172,
+    "calib_errors": 12,
+    "test_cost": 0.325,
+    "test_error": 7.0
+   },
+   "fine": {
+    "knob": 0.3746729471015172,
+    "calib_errors": 12,
+    "test_cost": 0.325,
+    "test_error": 7.0
+   },
+   "moves": false
+  },
+  {
+   "bench": "2Wiki, split 2",
+   "policy": "gate",
+   "score": "confagree",
+   "expert": "m20s4",
+   "target": 0.05,
+   "registered": {
+    "knob": -1e-06,
+    "calib_errors": 4,
+    "test_cost": 2.1,
+    "test_error": 3.0
+   },
+   "fine": {
+    "knob": -1e-06,
+    "calib_errors": 4,
+    "test_cost": 2.1,
+    "test_error": 3.0
+   },
+   "moves": false
+  },
+  {
+   "bench": "FinQA",
+   "policy": "gate",
+   "score": "confagree",
+   "expert": null,
+   "target": 0.2,
+   "registered": {
+    "knob": 0.5357142867142857,
+    "calib_errors": 28,
+    "test_cost": 0.246,
+    "test_error": 15.0
+   },
+   "fine": {
+    "knob": 0.640000001,
+    "calib_errors": 31,
+    "test_cost": 0.171,
+    "test_error": 18.0
+   },
+   "moves": true
+  },
+  {
+   "bench": "FinQA",
+   "policy": "gate",
+   "score": "confagree",
+   "expert": null,
+   "target": 0.1,
+   "registered": {
+    "knob": 0.33333333433333334,
+    "calib_errors": 9,
+    "test_cost": 0.451,
+    "test_error": 8.0
+   },
+   "fine": {
+    "knob": 0.33333333433333334,
+    "calib_errors": 9,
+    "test_cost": 0.451,
+    "test_error": 8.0
+   },
+   "moves": false
+  },
+  {
+   "bench": "FinQA",
+   "policy": "gate",
+   "score": "confagree",
+   "expert": null,
+   "target": 0.05,
+   "registered": {
+    "knob": 0.03883495245631018,
+    "calib_errors": 5,
+    "test_cost": 0.651,
+    "test_error": 4.0
+   },
+   "fine": {
+    "knob": 0.03883495245631018,
+    "calib_errors": 5,
+    "test_cost": 0.651,
+    "test_error": 4.0
+   },
+   "moves": false
+  },
+  {
+   "bench": "FinQA",
+   "policy": "gate",
+   "score": "verbalized",
+   "expert": null,
+   "target": 0.2,
+   "registered": {
+    "knob": 0.5666666676666666,
+    "calib_errors": 30,
+    "test_cost": 0.171,
+    "test_error": 20.0
+   },
+   "fine": {
+    "knob": 0.5666666676666666,
+    "calib_errors": 30,
+    "test_cost": 0.171,
+    "test_error": 20.0
+   },
+   "moves": false
+  },
+  {
+   "bench": "FinQA",
+   "policy": "gate",
+   "score": "verbalized",
+   "expert": null,
+   "target": 0.1,
+   "registered": {
+    "knob": 0.02783300298807157,
+    "calib_errors": 3,
+    "test_cost": 1.346,
+    "test_error": 4.0
+   },
+   "fine": {
+    "knob": 0.0679886695552408,
+    "calib_errors": 9,
+    "test_cost": 0.711,
+    "test_error": 9.0
+   },
+   "moves": true
+  },
+  {
+   "bench": "FinQA",
+   "policy": "gate",
+   "score": "verbalized",
+   "expert": null,
+   "target": 0.05,
+   "registered": {
+    "knob": 0.02783300298807157,
+    "calib_errors": 3,
+    "test_cost": 1.346,
+    "test_error": 4.0
+   },
+   "fine": {
+    "knob": 0.02783300298807157,
+    "calib_errors": 3,
+    "test_cost": 1.346,
+    "test_error": 4.0
+   },
+   "moves": false
+  },
+  {
+   "bench": "FinQA",
+   "policy": "gate",
+   "score": "entropy",
+   "expert": null,
+   "target": 0.2,
+   "registered": {
+    "knob": 0.25510204181632656,
+    "calib_errors": 18,
+    "test_cost": 0.401,
+    "test_error": 11.0
+   },
+   "fine": {
+    "knob": 0.25510204181632656,
+    "calib_errors": 18,
+    "test_cost": 0.401,
+    "test_error": 11.0
+   },
+   "moves": false
+  },
+  {
+   "bench": "FinQA",
+   "policy": "gate",
+   "score": "entropy",
+   "expert": null,
+   "target": 0.1,
+   "registered": {
+    "knob": 0.04291845593562232,
+    "calib_errors": 7,
+    "test_cost": 0.621,
+    "test_error": 5.0
+   },
+   "fine": {
+    "knob": 0.04291845593562232,
+    "calib_errors": 7,
+    "test_cost": 0.621,
+    "test_error": 5.0
+   },
+   "moves": false
+  },
+  {
+   "bench": "FinQA",
+   "policy": "gate",
+   "score": "entropy",
+   "expert": null,
+   "target": 0.05,
+   "registered": {
+    "knob": -1e-06,
+    "calib_errors": 0,
+    "test_cost": 2.226,
+    "test_error": 0.0
+   },
+   "fine": {
+    "knob": -1e-06,
+    "calib_errors": 0,
+    "test_cost": 2.226,
+    "test_error": 0.0
+   },
+   "moves": false
+  },
+  {
+   "bench": "FinQA",
+   "policy": "gate",
+   "score": "disagreement",
+   "expert": null,
+   "target": 0.2,
+   "registered": {
+    "knob": 0.25510204181632656,
+    "calib_errors": 18,
+    "test_cost": 0.401,
+    "test_error": 11.0
+   },
+   "fine": {
+    "knob": 0.25510204181632656,
+    "calib_errors": 18,
+    "test_cost": 0.401,
+    "test_error": 11.0
+   },
+   "moves": false
+  },
+  {
+   "bench": "FinQA",
+   "policy": "gate",
+   "score": "disagreement",
+   "expert": null,
+   "target": 0.1,
+   "registered": {
+    "knob": 0.04291845593562232,
+    "calib_errors": 7,
+    "test_cost": 0.621,
+    "test_error": 5.0
+   },
+   "fine": {
+    "knob": 0.04291845593562232,
+    "calib_errors": 7,
+    "test_cost": 0.621,
+    "test_error": 5.0
+   },
+   "moves": false
+  },
+  {
+   "bench": "FinQA",
+   "policy": "gate",
+   "score": "disagreement",
+   "expert": null,
+   "target": 0.05,
+   "registered": {
+    "knob": -1e-06,
+    "calib_errors": 0,
+    "test_cost": 2.226,
+    "test_error": 0.0
+   },
+   "fine": {
+    "knob": -1e-06,
+    "calib_errors": 0,
+    "test_cost": 2.226,
+    "test_error": 0.0
+   },
+   "moves": false
+  },
+  {
+   "bench": "FinQA",
+   "policy": "random review",
+   "score": null,
+   "expert": null,
+   "target": 0.2,
+   "registered": {
+    "knob": 0.6,
+    "calib_errors": 31,
+    "test_cost": 0.941,
+    "test_error": 18.0
+   },
+   "fine": {
+    "knob": 0.62,
+    "calib_errors": 31,
+    "test_cost": 0.891,
+    "test_error": 18.0
+   },
+   "moves": true
+  },
+  {
+   "bench": "FinQA",
+   "policy": "random review",
+   "score": null,
+   "expert": null,
+   "target": 0.1,
+   "registered": {
+    "knob": 0.3,
+    "calib_errors": 13,
+    "test_cost": 1.576,
+    "test_error": 9.0
+   },
+   "fine": {
+    "knob": 0.32,
+    "calib_errors": 13,
+    "test_cost": 1.546,
+    "test_error": 9.0
+   },
+   "moves": true
+  },
+  {
+   "bench": "FinQA",
+   "policy": "random review",
+   "score": null,
+   "expert": null,
+   "target": 0.05,
+   "registered": {
+    "knob": 0.0,
+    "calib_errors": 0,
+    "test_cost": 2.226,
+    "test_error": 0.0
+   },
+   "fine": {
+    "knob": 0.06,
+    "calib_errors": 3,
+    "test_cost": 2.141,
+    "test_error": 1.5
+   },
+   "moves": true
+  },
+  {
+   "bench": "FinQA",
+   "policy": "gate",
+   "score": "confagree",
+   "expert": "m20",
+   "target": 0.2,
+   "registered": {
+    "knob": 0.5035714295714285,
+    "calib_errors": 30,
+    "test_cost": 0.316,
+    "test_error": 15.0
+   },
+   "fine": {
+    "knob": 0.5214285724285714,
+    "calib_errors": 30,
+    "test_cost": 0.311,
+    "test_error": 15.0
+   },
+   "moves": true
+  },
+  {
+   "bench": "FinQA",
+   "policy": "gate",
+   "score": "confagree",
+   "expert": "m20",
+   "target": 0.1,
+   "registered": {
+    "knob": -1e-06,
+    "calib_errors": 14,
+    "test_cost": 2.226,
+    "test_error": 4.5
+   },
+   "fine": {
+    "knob": -1e-06,
+    "calib_errors": 14,
+    "test_cost": 2.226,
+    "test_error": 4.5
+   },
+   "moves": false
+  },
+  {
+   "bench": "FinQA",
+   "policy": "gate",
+   "score": "confagree",
+   "expert": "m20",
+   "target": 0.05,
+   "registered": null,
+   "fine": null,
+   "moves": false
+  },
+  {
+   "bench": "FinQA",
+   "policy": "gate",
+   "score": "confagree",
+   "expert": "m20s1",
+   "target": 0.2,
+   "registered": {
+    "knob": 0.5357142867142857,
+    "calib_errors": 30,
+    "test_cost": 0.246,
+    "test_error": 16.0
+   },
+   "fine": {
+    "knob": 0.5357142867142857,
+    "calib_errors": 30,
+    "test_cost": 0.246,
+    "test_error": 16.0
+   },
+   "moves": false
+  },
+  {
+   "bench": "FinQA",
+   "policy": "gate",
+   "score": "confagree",
+   "expert": "m20s1",
+   "target": 0.1,
+   "registered": {
+    "knob": 0.33333333433333334,
+    "calib_errors": 13,
+    "test_cost": 0.456,
+    "test_error": 10.5
+   },
+   "fine": {
+    "knob": 0.33333333433333334,
+    "calib_errors": 13,
+    "test_cost": 0.456,
+    "test_error": 10.5
+   },
+   "moves": false
+  },
+  {
+   "bench": "FinQA",
+   "policy": "gate",
+   "score": "confagree",
+   "expert": "m20s1",
+   "target": 0.05,
+   "registered": {
+    "knob": -1e-06,
+    "calib_errors": 4,
+    "test_cost": 2.226,
+    "test_error": 3.5
+   },
+   "fine": {
+    "knob": -1e-06,
+    "calib_errors": 4,
+    "test_cost": 2.226,
+    "test_error": 3.5
+   },
+   "moves": false
+  },
+  {
+   "bench": "FinQA",
+   "policy": "gate",
+   "score": "confagree",
+   "expert": "m20s2",
+   "target": 0.2,
+   "registered": {
+    "knob": 0.5035714295714285,
+    "calib_errors": 31,
+    "test_cost": 0.311,
+    "test_error": 14.5
+   },
+   "fine": {
+    "knob": 0.5214285724285714,
+    "calib_errors": 31,
+    "test_cost": 0.311,
+    "test_error": 14.5
+   },
+   "moves": true
+  },
+  {
+   "bench": "FinQA",
+   "policy": "gate",
+   "score": "confagree",
+   "expert": "m20s2",
+   "target": 0.1,
+   "registered": {
+    "knob": 0.03883495245631018,
+    "calib_errors": 13,
+    "test_cost": 0.651,
+    "test_error": 8.5
+   },
+   "fine": {
+    "knob": 0.03883495245631018,
+    "calib_errors": 13,
+    "test_cost": 0.651,
+    "test_error": 8.5
+   },
+   "moves": false
+  },
+  {
+   "bench": "FinQA",
+   "policy": "gate",
+   "score": "confagree",
+   "expert": "m20s2",
+   "target": 0.05,
+   "registered": null,
+   "fine": null,
+   "moves": false
+  },
+  {
+   "bench": "FinQA",
+   "policy": "gate",
+   "score": "confagree",
+   "expert": "m20s3",
+   "target": 0.2,
+   "registered": {
+    "knob": 0.5357142867142857,
+    "calib_errors": 29,
+    "test_cost": 0.246,
+    "test_error": 17.0
+   },
+   "fine": {
+    "knob": 0.640000001,
+    "calib_errors": 32,
+    "test_cost": 0.171,
+    "test_error": 20.0
+   },
+   "moves": true
+  },
+  {
+   "bench": "FinQA",
+   "policy": "gate",
+   "score": "confagree",
+   "expert": "m20s3",
+   "target": 0.1,
+   "registered": {
+    "knob": 0.03883495245631018,
+    "calib_errors": 13,
+    "test_cost": 0.631,
+    "test_error": 9.0
+   },
+   "fine": {
+    "knob": 0.03883495245631018,
+    "calib_errors": 13,
+    "test_cost": 0.631,
+    "test_error": 9.0
+   },
+   "moves": false
+  },
+  {
+   "bench": "FinQA",
+   "policy": "gate",
+   "score": "confagree",
+   "expert": "m20s3",
+   "target": 0.05,
+   "registered": null,
+   "fine": null,
+   "moves": false
+  },
+  {
+   "bench": "FinQA",
+   "policy": "gate",
+   "score": "confagree",
+   "expert": "m20s4",
+   "target": 0.2,
+   "registered": {
+    "knob": 0.5357142867142857,
+    "calib_errors": 32,
+    "test_cost": 0.246,
+    "test_error": 17.0
+   },
+   "fine": {
+    "knob": 0.5357142867142857,
+    "calib_errors": 32,
+    "test_cost": 0.246,
+    "test_error": 17.0
+   },
+   "moves": false
+  },
+  {
+   "bench": "FinQA",
+   "policy": "gate",
+   "score": "confagree",
+   "expert": "m20s4",
+   "target": 0.1,
+   "registered": {
+    "knob": -1e-06,
+    "calib_errors": 11,
+    "test_cost": 2.226,
+    "test_error": 5.0
+   },
+   "fine": {
+    "knob": 0.020746888966804978,
+    "calib_errors": 14,
+    "test_cost": 1.391,
+    "test_error": 6.5
+   },
+   "moves": true
+  },
+  {
+   "bench": "FinQA",
+   "policy": "gate",
+   "score": "confagree",
+   "expert": "m20s4",
+   "target": 0.05,
+   "registered": null,
+   "fine": null,
+   "moves": false
+  }
+ ],
+ "savings": [
+  {
+   "bench": "MuSiQue",
+   "registered": {
+    "gate_below_random": 57.3,
+    "one_check_gate": 1.3488,
+    "two_check_controller": 1.1587,
+    "controller_below_gate": 14.1,
+    "experts": 4
+   },
+   "fine": {
+    "gate_below_random": 56.2,
+    "one_check_gate": 1.3488,
+    "two_check_controller": 1.1587,
+    "controller_below_gate": 14.1,
+    "experts": 4
+   }
+  },
+  {
+   "bench": "2Wiki, split 1",
+   "registered": {
+    "gate_below_random": 84.1,
+    "one_check_gate": 0.784,
+    "two_check_controller": 0.331,
+    "controller_below_gate": 57.8,
+    "experts": 5
+   },
+   "fine": {
+    "gate_below_random": 83.1,
+    "one_check_gate": 0.784,
+    "two_check_controller": 0.331,
+    "controller_below_gate": 57.8,
+    "experts": 5
+   }
+  },
+  {
+   "bench": "2Wiki, split 2",
+   "registered": {
+    "gate_below_random": 71.5,
+    "one_check_gate": 0.347,
+    "two_check_controller": 0.329,
+    "controller_below_gate": 5.2,
+    "experts": 5
+   },
+   "fine": {
+    "gate_below_random": 71.5,
+    "one_check_gate": 0.347,
+    "two_check_controller": 0.329,
+    "controller_below_gate": 5.2,
+    "experts": 5
+   }
+  },
+  {
+   "bench": "FinQA",
+   "registered": {
+    "gate_below_random": 71.4,
+    "one_check_gate": 1.238,
+    "two_check_controller": 0.491,
+    "controller_below_gate": 60.3,
+    "experts": 5
+   },
+   "fine": {
+    "gate_below_random": 70.8,
+    "one_check_gate": 1.071,
+    "two_check_controller": 0.491,
+    "controller_below_gate": 54.2,
+    "experts": 5
+   }
+  }
+ ]
+}

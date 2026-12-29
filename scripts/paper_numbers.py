@@ -35,6 +35,7 @@ from typing import Any
 import pandas as pd
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
+import preprint_benchmarks as pb
 import preprint_results as pr
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "src"))
@@ -45,10 +46,19 @@ MUSIQUE = "fx_musique_confirm2d_confagree"
 ASRUN = "musique_confirm2_confagree"
 GATE, RANDOM, RULE = "per_step_eps", "random_ask", "marginal"
 
+#: The test sets of ``tab:scores``, by the key their claims carry.
+TEST_SETS = dict(
+    zip(("musique", "twowiki", "twowiki2", "filtered", "finqa"), pb.BENCHMARKS, strict=True)
+)
+
+#: What the spacing of the grids changes, as ``scripts/grid_levels.py --report`` wrote it.
+GRID_CHECK = Path(__file__).resolve().parents[1] / "docs/paper_supplement/grid_levels.json"
+
 #: Which script writes each table the paper inputs. Checked for existence, not for content:
 #: each of these files carries its own "written by" line.
 TABLES = {
-    "table_operating.tex": "scripts/preprint_benchmarks.py",
+    "table_operating.tex": "scripts/preprint_benchmarks.py --table-operating",
+    "table_scores.tex": "scripts/preprint_benchmarks.py --table-scores",
     "table_baselines.tex": "scripts/preprint_benchmarks.py --table-baselines",
     "table_benchmarks.tex": "scripts/preprint_benchmarks.py --table",
     "table_tier_prices.tex": "scripts/tier_cascade.py --paper",
@@ -62,12 +72,6 @@ TABLES = {
 #: the paper gives; the rest are carried from the run that first measured them and are reported
 #: as unrechecked rather than silently passed.
 FROM_OTHER_SCRIPTS = {
-    "0.815": (
-        "scripts/preprint_results.py",
-        "AUROC of two estimators on the on-track test hops",
-        True,
-    ),
-    "0.726": ("scripts/preprint_results.py", "AUROC of entropy and of disagreement", True),
     "376": ("scripts/preprint_results.py", "labelled on-track MuSiQue test hops", True),
     "0.98": ("scripts/randomized_gate.py", "median selected cost over 100 seeds (0.982)", True),
     "0.805": ("scripts/randomized_gate.py", "cost at the recorded seed, 18 of 200 wrong", True),
@@ -92,7 +96,6 @@ FROM_OTHER_SCRIPTS = {
         "training steps behind the larger model's rates",
         True,
     ),
-    "20": ("scripts/preprint_benchmarks.py", "confident-error floor, MuSiQue calibration", True),
     "64": ("scripts/preprint_benchmarks.py", "cells in which both are selected", True),
     "16": ("scripts/preprint_benchmarks.py", "cells in which the controller is cheaper", True),
     "24": (
@@ -279,25 +282,62 @@ def act_one(results: Path) -> list[Claim]:
     return out
 
 
-ESTIMATORS = {
-    "act1.musique.verbalized": (MUSIQUE.replace("confagree", "verbalized"), 0.1),
-    "act1.musique.entropy": (MUSIQUE.replace("confagree", "entropy"), 0.1),
-    "act1.finqa.verbalized": ("fx_finqa2_verbalized", 0.1),
-    "act1.finqa.entropy": ("fx_finqa2_entropy", 0.1),
-}
-
-
-def act_one_estimators(results: Path) -> list[Claim]:
-    """The same gate on other uncertainty signals: the cost it buys, and the error it leaves."""
+def act_one_scores(results: Path) -> list[Claim]:
+    """What a better ranking is worth: two scores' AUROC, the cost of their gates, the floors."""
     out: list[Claim] = []
-    for key, (suite, alpha) in ESTIMATORS.items():
-        rows = _rows(results, suite, GATE, alpha)
-        if rows is None:
-            continue
-        src, cmd = f"results/{suite}", "scripts/preprint_results.py --table"
-        cost, wrong, n = rows["test"]["cost"], rows["test"]["wrong"], rows["test"]["n"]
-        out.append(Claim(f"{key}.cost", f"{cost:.2f}", cost, src, cmd))
-        out.append(Claim(f"{key}.error", f"{100 * wrong / n:.1f}", 100 * wrong / n, src, cmd))
+    cmd = "scripts/preprint_benchmarks.py"
+    for key, bench in TEST_SETS.items():
+        ranks: list[float] = []
+        costs: list[float] = []
+        for score in pb.SCORE_PAIR:
+            suite = bench.pattern.format(score)
+            src, tag = f"results/{suite}", f"act1.{key}.{score}"
+            ranks.append(pb.step_auroc(results / suite))
+            out.append(Claim(f"{tag}.auroc", f"{ranks[-1]:.3f}", ranks[-1], src, cmd))
+            for alpha in (a for a in (0.1, 0.05) if a in bench.targets):
+                sel = pr.select(results / suite, GATE, alpha)
+                if not sel.feasible or sel.test_cost is None or sel.test_error is None:
+                    continue
+                at, cost, error = f"{100 * alpha:g}", sel.test_cost, 100 * sel.test_error
+                out.append(Claim(f"{tag}.cost_at_{at}", f"{cost:.2f}", cost, src, cmd))
+                if alpha == 0.1:
+                    costs.append(cost)
+                out.append(Claim(f"{tag}.error_at_{at}", f"{error:.1f}", error, src, cmd))
+        gap = ranks[0] - ranks[1]
+        out.append(Claim(f"act1.{key}.auroc_difference", f"{gap:.2f}", gap, src, cmd))
+        if len(costs) == 2:  # how many times the first score's gate the second one's costs
+            ratio = costs[1] / costs[0]
+            out.append(Claim(f"act1.{key}.cost_ratio_at_10", f"{ratio:.3g}", ratio, src, cmd))
+        entropy = results / bench.pattern.format(pb.AGREEMENT_ONLY)
+        floor = pb.floor_point(pb.grid_points(entropy), pb.every_step(entropy, "calib")[0])
+        assert floor is not None
+        out.append(Claim(f"act1.{key}.floor", str(floor.errors), floor.errors, src, cmd))
+    for alpha in (0.1, 0.05):
+        allowed = pb.allowance(alpha, 200, 0.1)
+        key = f"act1.allowed_at_{100 * alpha:g}"
+        out.append(Claim(key, str(allowed), allowed, "binomial test, delta 0.1", cmd))
+    suite = TEST_SETS["musique"].pattern.format("verbalized")
+    rank = pb.step_auroc(results / suite)
+    out.append(Claim("act1.musique.verbalized.auroc", f"{rank:.3f}", rank, f"results/{suite}", cmd))
+    return out
+
+
+def grid_check() -> list[Claim]:
+    """The selections and the saving that move when the gate is given every threshold."""
+    data = json.loads(GRID_CHECK.read_text(encoding="utf-8"))
+    src, cmd = "docs/paper_supplement/grid_levels.json", "scripts/grid_levels.py --report"
+    rows = {(r["bench"], r["score"], r["expert"]): r for r in data["rows"] if r["target"] == 0.1}
+    out: list[Claim] = []
+    for key, row in (
+        ("grid.musique.verbalized", rows[("MuSiQue", "verbalized", None)]),
+        ("grid.finqa.fifth_expert", rows[("FinQA", "confagree", "m20s4")]),
+    ):
+        for which in ("registered", "fine"):
+            cost = row[which]["test_cost"]
+            out.append(Claim(f"{key}.{which}.cost", f"{cost:.2f}", cost, src, cmd))
+    finqa = next(s for s in data["savings"] if s["bench"] == "FinQA")
+    saving = finqa["fine"]["controller_below_gate"]
+    out.append(Claim("grid.finqa.saving", f"{saving:.0f}", saving, src, cmd))
     return out
 
 
@@ -457,8 +497,8 @@ def act_three_detail(results: Path) -> list[Claim]:
 
 def collect(results: Path) -> dict[str, Any]:
     """Every claim, with the tables and the numbers only another script can reproduce."""
-    claims = act_one(results) + act_one_estimators(results) + act_two(results) + act_three(results)
-    claims += act_three_detail(results)
+    claims = act_one(results) + act_one_scores(results) + act_two(results) + act_three(results)
+    claims += act_three_detail(results) + grid_check()
     return {
         "claims": [asdict(c) for c in claims],
         "tables": TABLES,
@@ -528,6 +568,7 @@ SUITES = {
     ],
     "Act II": ["tier_finqa2_{calib,test,p001_*,p02_*,sw0p*,band4_calib,identity}"],
     "Act III": ["rv{1,2,b}_{musique,twowiki,twowiki2,finqa}_calib", "rv_*_test", "rvid_*"],
+    "Grid check": ["gl_{gate,random,review}_*, replayed from the reply cache by grid_levels.py"],
 }
 
 

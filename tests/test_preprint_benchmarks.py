@@ -7,6 +7,7 @@ import sys
 from pathlib import Path
 from types import ModuleType
 
+import pandas as pd
 import pytest
 
 
@@ -172,3 +173,35 @@ def test_the_operating_and_paired_controllers_are_baselines(mod: ModuleType) -> 
     assert all(policy in known for policy, _ in mod.OPERATING)
     assert mod.PAIRED == (mod.GATE, "random_ask")  # the pair compared in the headline
     assert all(policy in known for policy in mod.PAIRED)
+
+
+def test_the_scores_table_sets_two_gates_side_by_side(
+    mod: ModuleType, tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    bench = mod.Benchmark("2WikiMultiHopQA, split 1", "wiki_{}", (0.1,))
+    ranks = {"wiki_confagree": 0.9582, "wiki_entropy": 0.8660}
+    cells = {
+        "wiki_confagree": mod.Cell(True, 0.055, 0.24),
+        "wiki_entropy": mod.Cell(False),
+    }
+    monkeypatch.setattr(mod, "step_auroc", lambda d: ranks[d.name])
+    monkeypatch.setattr(mod, "every_step", lambda d, split: (2.0, 0, 2.1))
+    monkeypatch.setattr(mod, "controller_cell", lambda d, policy, alpha, cost: cells[d.name])
+    lines = mod.scores_table(tmp_path, [bench])
+    # the pairs sit side by side: AUROC, then cost, then error; nothing selected is a dash
+    assert r"2Wiki, split 1 & 0.958 & 0.866 & 0.24 & -- & 5.5 & -- \\" in lines
+    assert mod.SCORE_PAIR == ("confagree", "entropy")
+
+
+def test_the_auroc_of_a_score_is_read_from_the_uncontrolled_test_run(
+    mod: ModuleType, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    grid = pd.DataFrame(
+        {
+            "policy": ["none", "none", "per_step_eps"],
+            "split": ["calib", "test", "test"],
+            "auroc_u_local": [0.7, 0.8, 0.9],
+        }
+    )
+    monkeypatch.setattr(mod.pr, "_grid", lambda suite_dir: grid)
+    assert mod.step_auroc(Path("any")) == 0.8
